@@ -177,4 +177,20 @@ export class AuthService {
     }
     return throwError(() => new Error(errorMessage));
   }
+  /**
+   * Handles Google login, stores the tokens, and returns the server response.
+   * @param googleToken - The Google ID token.
+   * @returns Observable of response with tokens.
+   */
+  googleLogin(googleToken: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/google`, { googleToken }, {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
+    }).pipe(
+      map((response) => {
+        this.tokenService.storeTokens(response.data.accessToken, response.data.refreshToken);
+        return response;
+      }),
+      catchError(this.handleError)
+    );
+  }
 }
