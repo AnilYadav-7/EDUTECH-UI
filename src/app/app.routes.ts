@@ -32,6 +32,7 @@ import { ProfileComponent } from './modules/admin/components/account-settings/pr
 import { PhotoComponent } from './modules/admin/components/account-settings/photo/photo.component';
 import { CreateCourseModulesComponent } from './modules/instructor/component/create-course-modules/create-course-modules.component';
 import { CreateLessonsComponent } from './modules/instructor/component/create-lessons/create-lessons.component';
+import { AccountSecurityComponent } from './modules/admin/components/account-settings/account-security/account-security.component';
 
 export const routes: Routes = [
   { path: 'cyber', component: FooterSectionComponent },
