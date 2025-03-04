@@ -14,7 +14,7 @@ import { AuthService } from 'src/app/core/services/authservice/auth.service';
 import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 import { ForgotPasswordPopupComponent } from '../forgot-password-popup/forgot-password-popup.component';
 import { Location } from '@angular/common';
-import { Role } from 'src/app/role/role.enum';
+import { NavigationService } from 'src/app/core/services/navigationservice/navigation.service';
 
 @Component({
   selector: 'app-login',
@@ -44,7 +44,8 @@ export class LoginComponent {
     private authService: AuthService,
     private tokenService: TokenService,
     private snackBar: MatSnackBar,
-    private location: Location
+    private location: Location,
+    private navigationService: NavigationService
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -74,29 +75,7 @@ export class LoginComponent {
               response.data.accessToken,
               response.data.refreshToken
             );
-            const serverRole = response.data.role;
-            console.log(serverRole);
-            const role = this.tokenService.mapServerRoleToClientRole(serverRole);
-
-            if (role) {
-              if (role === Role.Admin) {
-                this.router.navigate(['/admin-layout/admin-dashboard']);
-              } else if (role === Role.Instructor) {
-                this.router.navigate(['/instructor-layout']);
-              } else if (role === Role.User) {
-                this.router.navigate(['/layout/dashboard']);
-              } else {
-                console.warn('Unrecognized role:', role);
-                this.router.navigate(['/unauthorized']);
-              }
-            } else {
-              console.error('Invalid role value:', serverRole);
-              this.snackBar.open('Unauthorized access.', 'Close', {
-                duration: 3000,
-                panelClass: ['error-snackbar'],
-              });
-              this.router.navigate(['/login']);
-            }
+            this.navigationService.navigateBasedOnRole();
           },
           error: (error: HttpErrorResponse) => this.handleLoginError(error),
         });
@@ -166,4 +145,4 @@ export class LoginComponent {
   navigateBack(): void {
     this.location.back();
   }
-} 
+}
