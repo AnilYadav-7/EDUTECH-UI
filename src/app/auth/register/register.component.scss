@@ -1,52 +1,79 @@
+/* Register container */
 .register-container {
   max-width: 400px;
   margin: auto;
   background-color: #F4ECC6;
   border-radius: 16px;
-  box-shadow: 0 2px 4px rgba(238, 232, 232, 0.1);
+  box-shadow: 0 4px 8px rgba(238, 232, 232, 0.3);
+  padding: 20px;
+  position: relative;
+  height: auto;
+  min-height: 80vh;  /* Ensure it takes at least 80% of the viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;  /* Vertically center the form */
+  background-color: #f0f0f0;
 
   h2 {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
     font-family: 'Roboto', sans-serif;
-    font-weight: 500;
-    color: white;
+    font-size: 20px;  /* Reduced font size */
+    color: #fff;
   }
 
   mat-form-field {
     width: 100%;
-    color: rgb(15, 15, 14);
-
+    margin-bottom: 12px;  /* Reduced margin */
   }
-  
-  button {
-    display: block;
-    margin: 10px auto;
-    width: 100%;
-    transition: background-color 0.3s ease, transform 0.3s ease;
 
-    
+  /* Button */
+  button {
+    width: 100%;
+    background-color: #F8B419;
+    border: none;
+    padding: 10px;  /* Reduced padding */
+    border-radius: 8px;
+    font-size: 14px;  /* Smaller font size */
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 8px;  /* Reduced margin */
+
     &:hover {
-      color: #000000;
-      transform: scale(1.05);
+      background-color: #F5A800;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    &:disabled {
+      background-color: #D1D1D1;
+      cursor: not-allowed;
     }
   }
- 
-  .welcome-header {
+
+  /* Header */
+  .welcome-header,
+  .register-header {
     display: flex;
     align-items: center;
     justify-content: center;
     background-color: #F4ECC6;
-    padding: 20px;
+    padding: 10px;
     height: 100px;
-    text-align: center;
-}
+    border-radius: 8px;
+    margin-bottom: 10px;
+  }
+
+  .welcome-header {
+    font-size: 24px;  /* Reduced font size */
+    font-weight: bold;
+  }
 
   .error-message {
     color: red;
-    font-size: 14px;
-    margin-top: -10px;
-  } 
+    font-size: 12px;
+  }
 
   .mandatory {
     color: red;
@@ -55,35 +82,30 @@
 
   .company-icon {
     font-size: 30px;
-    color: rgba(55,33,12);
+    color: rgba(55, 33, 12, 0.8);
   }
-  .back-icon{
+
+  .back-icon {
     margin-right: auto;
-  }
-  .register-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin: auto;
-    padding: 20px;
-    background-color: #DD9532;
+    cursor: pointer;
   }
 
-  .login-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
+  .already-account,
+  .privacy-terms {
+    font-size: 13px;  /* Reduced font size */
+    text-align: center;
+    margin-top: 15px;  /* Reduced margin */
   }
 
-  .token-display {
-    margin-top: 20px;
-    font-size: 1em;
-    color: #333;
+  .already-account {
+    color: #000;
   }
 
+  .privacy-terms {
+    color: #777;
+  }
+
+  /* Background animation */
   .animated-bg {
     background: linear-gradient(135deg, #f5f7fa, #e2c3c9);
     height: 100vh;
@@ -99,17 +121,13 @@
     100% { background: linear-gradient(135deg, #c3cfe2, #f5f7fa); }
   }
 
-  .animate-fade-in {
-    animation: fadeIn 2s ease-in-out;
-  }
+  /* Animations */
+  .animate-fade-in { animation: fadeIn 2s ease-in-out; }
+  .animate-slide-up { animation: slideUp 2s ease-in-out; }
 
   @keyframes fadeIn {
     0% { opacity: 0; }
     100% { opacity: 1; }
-  }
-
-  .animate-slide-up {
-    animation: slideUp 2s ease-in-out;
   }
 
   @keyframes slideUp {
@@ -117,33 +135,14 @@
     100% { transform: translateY(0); opacity: 1; }
   }
 
-  .hide-asterisk {
-    display: none;
-  }
-
-  .mat-input-element:hover {
-    border-bottom: 2px solid #0260c5;
-    transition: border-bottom 0.3s ease;
-  }
-
+  /* Icon hover effect */
   mat-icon-button:hover mat-icon {
     color: #b8a905;
-    transform: scale(5.2);
-    transition: color 0.3s ease, transform 0.3s ease;
+    transform: scale(1.2);
   }
-
-  .already-account {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 20px; 
-    font-size: 16px;
-    color: #000000;
-  }
-  
-  
 }
+
+/* Page container */
 .page-container {
   display: flex;
   justify-content: center;
@@ -151,44 +150,90 @@
   min-height: 100%;
   background-color: #f8f4d8;
   padding: 20px;
-  box-sizing: border-box;
 }
 
+/* Card form */
 .card-form {
   background-color: #F3E297;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  padding: 20px;
+  padding: 20px;  /* Reduced padding */
   max-width: 400px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  box-sizing: border-box;
+  gap: 16px;  /* Reduced gap */
+  border-radius: 8px;
+  flex-grow: 1;  /* Allow the form to grow based on screen height */
 }
 
 .card-form mat-form-field {
   width: 100%;
 }
 
+/* Register button */
 .btn-register {
-  height: 40px;
-  margin-top: 15px;
+  height: 40px;  /* Reduced height */
+  margin-top: 12px;  /* Reduced margin */
   align-self: center;
   background-color: #F8B419;
-  border-radius: 5px;
+  border-radius: 8px;
   border: none;
+  font-size: 14px;  /* Smaller font size */
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
-.card-form {
-  text-align: center;
-  font-size: 14px;
+.btn-register:hover {
+  background-color: #F5A800;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
-.already-account {
-  font-size: 14px;
-  text-align: center;
+/* Form field inputs and icons */
+.mat-form-field {
+  font-size: 13px;  /* Reduced font size */
 }
-.privacy-terms{
-  font-size: 14px;
-  text-align: center;
+
+.mat-input-element {
+  padding: 8px 10px;  /* Reduced padding */
+}
+
+.mat-input-element:hover {
+  border-bottom: 2px solid #0260c5;
+  transition: border-bottom 0.3s ease;
+}
+
+.mat-icon-button {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.mat-icon-button:hover {
+  color: #b8a905;
+  transform: scale(1.2);
+}
+
+/* Error messages */
+.error-message {
+  color: red;
+  font-size: 12px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .register-container {
+    padding: 15px;
+    max-width: 350px;
+  }
+
+  .card-form {
+    padding: 20px;
+  }
+
+  .btn-register {
+    height: 40px;
+    font-size: 13px;  /* Further reduced font size */
+  }
 }

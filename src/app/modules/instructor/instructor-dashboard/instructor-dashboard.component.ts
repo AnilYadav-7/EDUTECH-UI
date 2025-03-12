@@ -14,9 +14,7 @@ import { CardsComponent } from './cards/cards.component';
   styleUrl: './instructor-dashboard.component.scss'
 })
 export class InstructorDashboardComponent implements OnInit {
-  ngOnInit() {
-    console.log('InstructorDashboardComponent initialized');
-  }
+  ngOnInit() {  }
   constructor(
       private router: Router,
     ){}

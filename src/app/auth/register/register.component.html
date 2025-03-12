@@ -8,52 +8,49 @@
   <div class="welcome-header">
     <h1>Welcome!</h1>
   </div>
+
   <div class="page-container card-form animate-slide-up">
     <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+      <!-- First Name Field -->
+      <mat-form-field appearance="fill">
+        <mat-label>First Name <span class="mandatory"></span></mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput type="text" formControlName="firstName" placeholder="First Name" required autocomplete="firstName" />
+        <mat-error *ngIf="registerForm.get('firstName')?.hasError('required')">First Name is required.</mat-error>
+      </mat-form-field>
+
+      <!-- Last Name Field -->
+      <mat-form-field appearance="fill">
+        <mat-label>Last Name <span class="mandatory"></span></mat-label>
+        <mat-icon matPrefix>person</mat-icon>
+        <input matInput type="text" formControlName="lastName" placeholder="Last Name" required autocomplete="lastName" />
+        <mat-error *ngIf="registerForm.get('lastName')?.hasError('required')">Last Name is required.</mat-error>
+      </mat-form-field>
+
       <!-- Username Field -->
-
-      <mat-form-field appearance="fill">
-        <mat-label>FirstName <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>person</mat-icon>
-        <input matInput type="text" formControlName="firstName" placeholder="FirstName" required autocomplete="firstName" />
-        <mat-error *ngIf="registerForm.get('firstName')?.hasError('required')">FirstName is required.</mat-error>
-      </mat-form-field>
-
-      <mat-form-field appearance="fill">
-        <mat-label>LastName <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>person</mat-icon>
-        <input matInput type="text" formControlName="lastName" placeholder="LastName" required autocomplete="lastName" />
-        <mat-error *ngIf="registerForm.get('lastName')?.hasError('required')">LastName is required.</mat-error>
-      </mat-form-field>
-     
-
       <mat-form-field appearance="fill">
         <mat-label>Username <span class="mandatory"></span></mat-label>
         <mat-icon matPrefix>person</mat-icon>
-        <input
-          matInput
-          type="text"
-          formControlName="username"
-          placeholder="Username"
-          required
-          autocomplete="username"
-        />
+        <input matInput type="text" formControlName="username" placeholder="Username" required autocomplete="username" />
         <mat-error *ngIf="registerForm.get('username')?.hasError('required')">Username is required.</mat-error>
         <mat-error *ngIf="registerForm.get('username')?.hasError('minlength')">Username must be at least 3 characters long.</mat-error>
       </mat-form-field>
 
+      <!-- Email Field -->
       <mat-form-field appearance="fill">
         <mat-label>Email <span class="mandatory"></span></mat-label>
         <mat-icon matPrefix>email</mat-icon>
         <input matInput type="email" formControlName="email" placeholder="Email" required />
       </mat-form-field>
 
+      <!-- Mobile Number Field -->
       <mat-form-field appearance="fill">
         <mat-label>Mobile No <span class="mandatory"></span></mat-label>
         <mat-icon matPrefix>phone</mat-icon>
         <input matInput type="number" formControlName="mobile_no" placeholder="Mobile Number" inputmode="numeric" required />
       </mat-form-field>
 
+      <!-- Password Field -->
       <mat-form-field appearance="fill">
         <mat-label>Password <span class="mandatory"></span></mat-label>
         <mat-icon matPrefix>lock</mat-icon>
@@ -61,16 +58,22 @@
           matInput
           type="password"
           formControlName="password"
-          placeholder="Password (min 6 characters)"
+          placeholder="Password (min 8 characters)"
           required
           autocomplete="new-password"
+          (input)="onPasswordChange()"
         />
-        <mat-error *ngIf="passwordLengthError()">Password must be at least 6 characters long.</mat-error>
-        <mat-error *ngIf="passwordAlphanumericError()"
-          >Password must be alphanumeric (letters and numbers only).</mat-error
-        >
+        <mat-error *ngIf="passwordLengthError()">Password must be at least 8 characters long.</mat-error>
+        <mat-error *ngIf="passwordAlphanumericError()">Password must be alphanumeric (letters and numbers only).</mat-error>
       </mat-form-field>
 
+      <!-- Password Strength Progress Bar -->
+      <mat-progress-bar mode="determinate" [value]="passwordStrength"></mat-progress-bar>
+      <div *ngIf="passwordStrength < 30" class="password-strength-message">Weak password</div>
+      <div *ngIf="passwordStrength >= 30 && passwordStrength < 60" class="password-strength-message">Moderate password</div>
+      <div *ngIf="passwordStrength >= 60" class="password-strength-message">Strong password</div>
+
+      <!-- Confirm Password Field -->
       <mat-form-field appearance="fill">
         <mat-label>Confirm <span class="mandatory"></span></mat-label>
         <mat-icon matPrefix>lock</mat-icon>
@@ -83,15 +86,16 @@
           autocomplete="new-password"
         />
       </mat-form-field>
-
       <mat-error *ngIf="mismatchError()" class="error-message">
         Passwords do not match. Please re-enter.
       </mat-error>
 
+      <!-- Register Button -->
       <button class="btn-register" type="submit" [disabled]="!registerForm.valid">
         Register
       </button>
 
+      <!-- Privacy and Terms -->
       <div class="privacy-terms">
         <p>
           You are agreeing to the <b>Terms of Services</b> and <b>Privacy Policy</b>
@@ -99,6 +103,7 @@
       </div>
     </form>
 
+    <!-- Login Link -->
     <div class="already-account">
       Already have an account?
       <a class="login-link" (click)="navigateToLogin()">Log in</a>

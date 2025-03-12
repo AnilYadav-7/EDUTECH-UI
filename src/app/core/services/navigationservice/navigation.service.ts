@@ -16,7 +16,6 @@ export class NavigationService {
 
   navigateBasedOnRole(): void {
     const role = this.tokenService.getUserRole();
-    console.log('Role:', role);
 
     if (role) {
       if (role === Role.Admin) {

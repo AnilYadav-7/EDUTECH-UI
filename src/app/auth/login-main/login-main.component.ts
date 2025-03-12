@@ -50,33 +50,28 @@ export class LoginMainComponent implements OnInit {
   }
 
   handleCredentialResponse(response: any): void {
-    console.log('Encoded JWT ID token: ' + response.credential);
     this.sendGoogleTokenToBackend(response.credential);
   }
 
   sendGoogleTokenToBackend(token: string): void {
     this.authService.googleLogin(token).subscribe({
       next: (response: any) => {
-        console.log('Login Success:', response);
+
         this.tokenService.storeTokens(response.data.accessToken, response.data.refreshToken);
         this.navigateToLoginAndCallOnLogin();
       },
       error: error => console.error('Login Failed:', error)
     });
   }
-
   LogInToDifferentAccount(): void {
     this.dialog.open(LoginToDiffAccPopupComponent);
   }
-
   navigateToRegister(): void {
     this.router.navigate(['/register']);
   }
-
   navigateToLogin(): void {
     this.router.navigate(['/login']);
   }
-
   navigateToLoginAndCallOnLogin(): void {
     this.ngZone.run(() => {
       this.router.navigate(['/login']).then(() => {

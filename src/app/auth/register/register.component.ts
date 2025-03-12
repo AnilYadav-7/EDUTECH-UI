@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { environment } from 'src/environments/environment';
 import { CommonModule, Location } from '@angular/common';
 import { passwordMatchValidator } from './password-match.validator';
@@ -20,6 +21,7 @@ import { TokenService } from 'src/app/core/services/tokenservice/token.service';
     MatInputModule,
     MatButtonModule,
     MatIconModule,
+    MatProgressBarModule,
     CommonModule,
   ],
   templateUrl: './register.component.html',
@@ -27,8 +29,9 @@ import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 })
 export class RegisterComponent {
   registerForm: FormGroup;
-  hidePassword: boolean = true;
-  hideConfirmPassword: boolean = true;
+  hidePassword = true;
+  hideConfirmPassword = true;
+  passwordStrength = 0;
 
   constructor(
     private fb: FormBuilder,
@@ -41,40 +44,32 @@ export class RegisterComponent {
       {
         firstName: ['', [Validators.required]],
         lastName: ['', [Validators.required]],
-        username: ['', [Validators.required, Validators.minLength(3)]], 
+        username: ['', [Validators.required, Validators.minLength(3)]],
         email: ['', [Validators.required, Validators.email]],
         mobile_no: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
         password: [
           '',
           [
             Validators.required,
-            Validators.minLength(6),
-            Validators.pattern('^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{6,}$'),
+            Validators.minLength(8),
+            Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).*$/),
           ],
         ],
-        confirmPassword: ['', [Validators.required, Validators.minLength(6)]],
+        confirmPassword: ['', [Validators.required, Validators.minLength(8)]],
       },
-      { validators: passwordMatchValidator } 
+      { validators: passwordMatchValidator }
     );
   }
 
-  /**
-   * On form submission, registers the user and stores the JWT token.
-   */
   onRegister() {
     if (this.registerForm.valid && !this.registerForm.hasError('passwordMismatch')) {
       const userData = this.registerForm.value;
-      const rememberMe = this.registerForm.get('rememberMe')?.value ?? false;
- 
+
       this.http.post(`${environment.apiUrl}/register`, userData).subscribe(
         (response: any) => {
           alert('User registered successfully');
           console.log('User registered successfully', response);
-
-
           this.tokenService.storeTokens(response.accessToken, response.refreshToken);
-
-      
           this.router.navigate(['/dashboard']);
         },
         (error) => {
@@ -83,11 +78,28 @@ export class RegisterComponent {
         }
       );
     } else {
-      this.registerForm.markAllAsTouched(); 
+      this.registerForm.markAllAsTouched();
     }
   }
 
- 
+  onPasswordChange() {
+    const password = this.registerForm.get('password')?.value;
+    this.calculatePasswordStrength(password);
+  }
+
+  private calculatePasswordStrength(password: string): number {
+    let strength = 0;
+
+    if (password.length >= 8) strength += 25;
+    if (/[A-Z]/.test(password)) strength += 25;
+    if (/[a-z]/.test(password)) strength += 25;
+    if (/\d/.test(password)) strength += 15;
+    if (/[!@#$%^&*(),.?":{}|<>]/.test(password)) strength += 10;
+
+    this.passwordStrength = strength;
+    return strength;
+  }
+
   togglePasswordVisibility() {
     this.hidePassword = !this.hidePassword;
   }
@@ -96,35 +108,22 @@ export class RegisterComponent {
     this.hideConfirmPassword = !this.hideConfirmPassword;
   }
 
- 
   passwordLengthError() {
-    return (
-      this.registerForm.get('password')?.hasError('minlength') &&
-      this.registerForm.get('password')?.touched
-    );
+    return this.registerForm.get('password')?.hasError('minlength');
   }
 
   passwordAlphanumericError() {
-    return (
-      this.registerForm.get('password')?.hasError('pattern') &&
-      this.registerForm.get('password')?.touched
-    );
+    return this.registerForm.get('password')?.hasError('pattern');
   }
-
 
   mismatchError() {
-    return (
-      this.registerForm.get('confirmPassword')?.touched &&
-      this.registerForm.hasError('passwordMismatch')
-    );
+    return this.registerForm.hasError('passwordMismatch');
   }
-
 
   navigateToLogin() {
     this.router.navigate(['/login']);
   }
 
-  
   navigateBack() {
     this.location.back();
   }

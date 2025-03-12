@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -49,14 +49,7 @@ export class LoginComponent {
   ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: [
-        '',
-        [
-          Validators.required,
-          Validators.minLength(6), // Update length to 6 as per requirements
-          Validators.pattern('^[a-zA-Z0-9]*$'), // Alphanumeric only
-        ],
-      ],
+      password: ['',[Validators.required]],
       rememberMe: [false],
     });
   }
@@ -125,17 +118,13 @@ export class LoginComponent {
   }
 
   passwordLengthError(): boolean {
-    const hasMinLengthError =
-      this.loginForm.get('password')?.hasError('minlength') ?? false;
-    const isTouched = this.loginForm.get('password')?.touched ?? false;
-    return hasMinLengthError && isTouched;
+    
+    return false;
   }
 
   passwordAlphanumericError(): boolean {
-    const hasPatternError =
-      this.loginForm.get('password')?.hasError('pattern') ?? false;
-    const isTouched = this.loginForm.get('password')?.touched ?? false;
-    return hasPatternError && isTouched;
+
+    return false;
   }
 
   navigateToRegister(): void {
