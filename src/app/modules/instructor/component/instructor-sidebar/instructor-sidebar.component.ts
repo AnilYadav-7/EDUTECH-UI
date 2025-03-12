@@ -29,7 +29,6 @@ export class InstructorSidebarComponent {
     }
   ngOnInit() {
     this.userId = this.authService.getId();
-    console.log('Decoded User ID:', this.userId);
 
     if (this.userId) {
       this.getUserDetails(this.userId);
