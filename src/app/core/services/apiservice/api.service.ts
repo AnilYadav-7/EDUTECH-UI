@@ -5,51 +5,58 @@ import { environment } from 'src/environments/environment';
 import { TokenService } from '../tokenservice/token.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ApiService {
-
-  constructor(
-    private http: HttpClient,
-    private tokenService: TokenService,
-  ) { }
-
   private courseData: any = {};
   private moduleData: any = {};
   private lessonData: any = {};
+  private currentCourseId: number | null = null;
+  private currentModuleId: number | null = null;
 
-  saveCourseData(data: any){
+  constructor(private http: HttpClient, private tokenService: TokenService) {}
+
+  saveCourseData(data: any): void {
     this.courseData = data;
+    this.currentCourseId = data.id;
   }
 
-  getCourseData(){
-    return this.courseData
+  getCourseData(): any {
+    return this.courseData;
   }
 
-  saveModuleData(data: any){
+  saveModuleData(data: any): void {
     this.moduleData = data;
+    this.currentModuleId = data.id;
   }
 
-  getModuleData(){
+  getModuleData(): any {
     return this.moduleData;
   }
 
-  saveLessonData(data: any) {
+  saveLessonData(data: any): void {
     this.lessonData = data;
   }
 
-  getLessonData() {
+  getLessonData(): any {
     return this.lessonData;
   }
 
+  getCourseId(): number | null {
+    return this.currentCourseId;
+  }
+
+  getModuleId(): number | null {
+    return this.currentModuleId;
+  }
 
   private getHeaders(): HttpHeaders {
     const token = this.tokenService.getAccessToken();
     console.log(token);
-    
+
     return new HttpHeaders({
-      'Authorization': `Bearer ${token}`,
-      'Content-Type': 'application/json'
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
     });
   }
 
@@ -61,8 +68,7 @@ export class ApiService {
     return this.http.post(`${environment.courseModuleUrl}`, courseModule, { headers: this.getHeaders() });
   }
 
-  createLesson(lesson: any): Observable<any>  {
+  createLesson(lesson: any): Observable<any> {
     return this.http.post(`${environment.lessonUrl}`, lesson, { headers: this.getHeaders() });
   }
-  
 }

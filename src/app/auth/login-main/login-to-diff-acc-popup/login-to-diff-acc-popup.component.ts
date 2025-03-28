@@ -12,7 +12,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 })
 export class LoginToDiffAccPopupComponent {
 
-  githubLoginUrl: string = 'http://localhost:8081/oauth2/authorization/github';
+  githubLoginUrl: string = 'http://localhost:8080/oauth2/authorization/github';
 
   loginWithGitHub() {
     window.location.href = this.githubLoginUrl;
