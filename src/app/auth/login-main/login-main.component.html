@@ -1,21 +1,55 @@
-<div class="login-container">
-    <div class="left-section">
-        <img src="https://cdni.iconscout.com/illustration/free/thumb/free-developer-team-illustration-download-in-svg-png-gif-file-formats--support-group-laptop-text-design-and-development-pack-illustrations-1731280.png?f=webp" alt="Login Illustration" />
+<div class="entry-shell">
+  <section class="entry-hero">
+    <div class="brand-row">
+      <img src="http://startahb.com/assets/startahb-logo.jpg" alt="StartAhb Logo" class="brand-logo" />
+      <p class="hero-tag">STARTAHB LEARNING PLATFORM</p>
     </div>
-    <div class="right-section">
-        <h2>Log in to continue your <br> learning journey</h2>
-        <div class="login-buttons">
-            <div id="google-signin-button"></div>
-            <div class="diff-acc">
-                <div class="secondary-link" (click)="LogInToDifferentAccount()">Log in to a different account</div>
-            </div>
-            
-            <div class="diff-acc">
-                Don't have an account? <a href="" class="sign-up-link" (click)="navigateToRegister()">Sign up</a>
-            </div>
-            <div class="diff-acc">
-                Already have an Account? <a href="" class="sign-up-link" (click)="navigateToLogin()">Log in</a>
-            </div>
+
+    <h1>Build skills that move careers forward.</h1>
+    <p>
+      Startahb helps students and teams learn practical, project-ready skills with guided paths,
+      expert mentors, and role-based learning dashboards.
+    </p>
+
+    <div class="aim-grid">
+      <article>
+        <h3>Our Aim</h3>
+        <p>Make high-quality tech education accessible, structured, and outcome-driven.</p>
+      </article>
+      <article>
+        <h3>Our Goal</h3>
+        <p>Turn every learner into a confident builder through consistent practice and mentorship.</p>
+      </article>
+    </div>
+
+  </section>
+
+  <section class="entry-panel">
+    <div class="signin-card">
+      <h2>Continue With Startahb Account</h2>
+      <p>Sign in or create an account to access your Startahb learning workspace.</p>
+
+      <div class="cta-row">
+        <button mat-flat-button class="primary-action" (click)="navigateToLogin()">
+          Sign In
+        </button>
+        <button mat-stroked-button class="secondary-action" (click)="navigateToRegister()">
+          Sign Up
+        </button>
+      </div>
+
+      <div class="social-login">
+        <p>or continue with</p>
+        <div class="social-grid">
+          <div id="google-signin-button"></div>
+          <button mat-stroked-button class="social-btn github-btn" type="button" (click)="LogInToDifferentAccount()">
+            GitHub
+          </button>
+          <button mat-stroked-button class="social-btn linkedin-btn" type="button" (click)="LogInToDifferentAccount()">
+            LinkedIn
+          </button>
         </div>
+      </div>
     </div>
+  </section>
 </div>

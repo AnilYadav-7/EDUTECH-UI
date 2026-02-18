@@ -15,9 +15,9 @@ import { RouterModule } from '@angular/router';
   styleUrl: './account-security.component.scss'
 })
 export class AccountSecurityComponent {
-onSave() {
-throw new Error('Method not implemented.');
-}
+  onSave() {
+    alert('Change password endpoint is not exposed in UserController yet. Use Forgot Password flow for now.');
+  }
   user = {
     email : '',
     currentPassword: '',

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ChartData, ChartType } from 'chart.js';
 import { BaseChartDirective } from 'ng2-charts';
-import { HttpClient } from '@angular/common/http';
+import { UserService } from 'src/app/core/services/userservice/user.service';
 
 @Component({
   selector: 'app-admin-pichart',
@@ -19,14 +19,14 @@ export class AdminPichartComponent {
     }]
   };
   isLoading: boolean = true;
-  constructor(private http: HttpClient) {} 
+  constructor(private userService: UserService) {} 
 
   ngOnInit() {
     this.fetchUserCounts();
   }
 
   fetchUserCounts(): void {
-    this.http.get<any>('http://localhost:8080/api/v1/users/user-counts')
+    this.userService.getUserCounts()
       .subscribe((response) => {
         if (response && response.data) {
           const userCounts = response.data;

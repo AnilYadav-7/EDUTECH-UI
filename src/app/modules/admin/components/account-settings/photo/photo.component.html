@@ -1,9 +1,9 @@
 <div class="photo-container">
   <h2>Photo</h2>
-  <p>Add a nice photo of yourself for your profile.</p>
+  <p>Upload a profile image that appears across your learning dashboard.</p>
 
   <div class="image-preview">
-    <img src="https://img-c.udemycdn.com/user/200_H/anonymous_3.png" alt="" height="200" width="200" class="" loading="lazy" style="max-height: 20rem;" />
+    <img [src]="previewImageUrl" alt="Profile image" height="200" width="200" loading="lazy" />
   </div>
    
   <p><label for="fileInput" class="form-label">Add / Change Image</label></p>
@@ -18,9 +18,4 @@
     />
     <button class="btn btn-outline-primary" (click)="uploadImage()">Upload image</button>
   </div>
-
-  <div>
-    <button class="btn btn-save" (click)="saveChanges()">Save</button>
-  </div>
-  
 </div>

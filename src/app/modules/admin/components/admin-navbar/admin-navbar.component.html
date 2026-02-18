@@ -1,35 +1,46 @@
-<nav class="navbar navbar-expand-lg navbar-light custom-navbar">
-  <div class="nav-container w-100 d-flex justify-content-between">
-    <h4 class="navbar-title d-flex align-items-center cursor-pointer" routerLink="/admin-layout/admin-dashboard">EduTech Platform</h4>
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-        <ul class="navbar-nav mr-auto gap-3" id="navbarNav">
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/admin-layout/manage-courses">Courses</a>
-            </li> 
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                  Users
-                </a>
-                <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                  <a class="dropdown-item users-link" (click)="navigateTo('user')">Students</a>
-                  <a class="dropdown-item users-link"(click)="navigateTo('instructor')">Instructors</a>
-                </div>
-              </li>
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/categories">Categories</a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" routerLink="/Reports">Reports</a>
-            </li>
-        </ul>
-            <div class="nav-item" (click)="onCartIconClick()">
-                <div *ngIf="firstNameInitial && lastNameInitial;" class="">
-                    <p class="Name_logo">{{ firstNameInitial }}{{ lastNameInitial }}</p>
-                </div>
-            </div>
-        
+<nav class="custom-navbar">
+  <div class="nav-container">
+    <a class="brand" routerLink="/admin-layout/admin-dashboard">
+      <img class="brand-logo" src="http://startahb.com/assets/startahb-logo.jpg" alt="Startahb logo" />
+      <span class="brand-text">
+        <span class="brand-title">Startahb</span>
+        <span class="brand-subtitle">LEARNING PLATFORM</span>
+      </span>
+    </a>
+
+    <div class="nav-search">
+      <mat-icon>search</mat-icon>
+      <input type="text" placeholder="Search for courses, users, reports..." />
+    </div>
+
+    <ul class="nav-menu">
+      <li><a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">Dashboard</a></li>
+      <li><a routerLink="/admin-layout/manage-courses" routerLinkActive="active">Courses</a></li>
+      <li class="menu-dropdown">
+        <button type="button">Users</button>
+        <div class="dropdown-menu">
+          <a (click)="navigateTo('all')">All Users</a>
+          <a (click)="navigateTo('user')">Students</a>
+          <a (click)="navigateTo('instructor')">Instructors</a>
+        </div>
+      </li>
+      <li><a routerLink="/admin-layout/admin-dashboard">Reports</a></li>
+      <li><a routerLink="/admin-layout/admin-dashboard">Billing</a></li>
+    </ul>
+
+    <div class="action-icons">
+      <button type="button" title="Wishlist">
+        <mat-icon>favorite_border</mat-icon>
+        <span class="badge">{{ wishlistCount }}</span>
+      </button>
+      <button type="button" title="Cart">
+        <mat-icon>shopping_cart_outlined</mat-icon>
+        <span class="badge">{{ cartCount }}</span>
+      </button>
+      <button class="avatar-btn" type="button" (click)="onCartIconClick()" title="Profile">
+        <span *ngIf="firstNameInitial && lastNameInitial; else fallbackInitials">{{ firstNameInitial }}{{ lastNameInitial }}</span>
+        <ng-template #fallbackInitials>NA</ng-template>
+      </button>
+    </div>
   </div>
 </nav>
