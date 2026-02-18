@@ -1,7 +1,123 @@
-<div class="admin-dashboard d-flex flex-column justify-content-center bg-white">
-  <h1 class="text-center m-3">Welcome To Admin Dashboard</h1>
-  <div class="reports-charts d-flex flex-wrap justify-content-evenly align-items-baseline gap-4 w-100 m-2">
-    <app-students-pichart />
-    <app-admin-pichart />
-  </div>
-</div>
+<section class="admin-dashboard">
+  <header class="welcome-panel">
+    <h1>Welcome back, {{ currentUserName }}</h1>
+    <p>Here's your platform performance overview</p>
+  </header>
+
+  <section class="stat-grid">
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon blue"><mat-icon>groups</mat-icon></span>
+        <h3>{{ totalUsers }}</h3>
+      </div>
+      <p>Total Users</p>
+      <div class="stat-foot">
+        <span>+{{ weeklyGrowthPercent }}% this week</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon cyan"><mat-icon>school</mat-icon></span>
+        <h3>{{ totalStudents }}</h3>
+      </div>
+      <p>Total Students</p>
+      <div class="stat-foot">
+        <span>+{{ weeklyGrowthPercent }}% this week</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon indigo"><mat-icon>co_present</mat-icon></span>
+        <h3>{{ totalInstructors }}</h3>
+      </div>
+      <p>Total Instructors</p>
+      <div class="stat-foot">
+        <span>+1 this week</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon green"><mat-icon>trending_up</mat-icon></span>
+        <h3>{{ activeLearners }}</h3>
+      </div>
+      <p>Active Learners</p>
+      <div class="stat-foot">
+        <span>{{ activeLearnersPercent }}% active</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon violet"><mat-icon>timer</mat-icon></span>
+        <h3>{{ avgMinutesPerLearner }} min</h3>
+      </div>
+      <p>Avg Time Per Learner</p>
+      <div class="stat-foot">
+        <span>{{ activeLearnersPercent }}% active learners</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon orange"><mat-icon>task_alt</mat-icon></span>
+        <h3>{{ completionRate }}%</h3>
+      </div>
+      <p>Completion Rate</p>
+      <div class="stat-foot">
+        <span>+2.5% this week</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="chart-layout">
+    <article class="panel">
+      <div class="panel-title-row">
+        <h2>Enrollment Trends</h2>
+        <a href="#">View Report</a>
+      </div>
+      <p>Student Enrollment</p>
+      <app-students-pichart />
+    </article>
+
+    <article class="panel user-activity">
+      <div class="panel-title-row">
+        <h2>User Activity</h2>
+        <a href="#">View Report</a>
+      </div>
+      <div class="activity-metrics">
+        <div>
+          <h3>{{ totalMinutes | number }} min</h3>
+          <p>Total minutes consumed</p>
+        </div>
+        <div>
+          <h3>{{ avgMinutesPerLearner }} min</h3>
+          <p>Avg minutes per learner</p>
+        </div>
+      </div>
+      <h4>{{ activeLearnersPercent }}% of users are highly active</h4>
+      <ul>
+        <li>Learners spent {{ totalMinutes | number }} minutes across priority skills.</li>
+        <li>Average learning time is {{ avgMinutesPerLearner }} minutes per learner.</li>
+      </ul>
+      <app-admin-pichart />
+    </article>
+  </section>
+
+  <section class="courses-panel">
+    <div class="courses-head">
+      <h2>Top Rated Courses</h2>
+      <a href="#">Browse All</a>
+    </div>
+    <div class="course-grid">
+      <article class="course-card" *ngFor="let course of topCourses">
+        <img [src]="course.image" [alt]="course.title" />
+        <h3>{{ course.title }}</h3>
+        <p class="meta">by EduTech Instructors</p>
+        <p class="rating">{{ course.rating }} ★★★★★ <span>({{ course.learners }})</span></p>
+      </article>
+    </div>
+  </section>
+</section>

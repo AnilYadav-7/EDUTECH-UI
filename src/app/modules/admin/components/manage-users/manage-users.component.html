@@ -1,4 +1,5 @@
 <div class="users-container">
+    <h2 class="section-title">Users Management</h2>
     <div class="mt-4 search-bar">
       <div class="form-group d-flex align-items-center gap-4">
         <div class="custom-dropdown">
@@ -21,8 +22,11 @@
           [(ngModel)]="searchTerm"
         />
         <button class="btn btn-primary ml-2" (click)="onSearch()">Search</button>
+        <button class="btn btn-outline ml-2" (click)="fetchUsers()">Refresh</button>
       </div>
     </div>
+
+    <p class="state-message" *ngIf="isLoading">Loading users...</p>
   
     <table class="table table-striped mt-4">
       <thead class="thead-dark">
@@ -39,13 +43,35 @@
           <td>{{ user.id }}</td>
           <td>{{ user.username }}</td>
           <td>{{ user.email }}</td>
-          <td>{{ user.mobile_no }}</td>
+          <td>{{ user.mobile_no || '-' }}</td>
           <td>
             <button class="btn btn-secondary btn-sm" (click)="onView(user.id)">View</button>
-            <button class="btn btn-success btn-sm" (click)="onUpdate(user.id)">Update</button>
-            <button class="btn btn-danger btn-sm" (click)="onDelete(user.id)">Delete</button>
+            <button class="btn btn-danger btn-sm" [disabled]="deletingUserId === user.id" (click)="onDelete(user.id)">
+              {{ deletingUserId === user.id ? 'Deleting...' : 'Delete' }}
+            </button>
           </td>
+        </tr>
+        <tr *ngIf="!isLoading && filteredUsers.length === 0">
+          <td colspan="5">No users found.</td>
         </tr>
       </tbody>
     </table>
+
+    <div class="user-details-card" *ngIf="selectedUser || isDetailsLoading">
+      <div class="card-header">
+        <h3>User Details</h3>
+        <button class="btn btn-outline btn-sm" (click)="clearSelectedUser()">Close</button>
+      </div>
+
+      <p *ngIf="isDetailsLoading" class="state-message">Loading user details...</p>
+
+      <div *ngIf="selectedUser && !isDetailsLoading" class="details-grid">
+        <p><strong>ID:</strong> {{ selectedUser.id }}</p>
+        <p><strong>Username:</strong> {{ selectedUser.username }}</p>
+        <p><strong>Email:</strong> {{ selectedUser.email }}</p>
+        <p><strong>Name:</strong> {{ (selectedUser.firstName || '-') + ' ' + (selectedUser.lastName || '') }}</p>
+        <p><strong>Mobile:</strong> {{ selectedUser.mobile_no || '-' }}</p>
+        <p><strong>Roles:</strong> {{ getRoleNames(selectedUser).join(', ') || '-' }}</p>
+      </div>
+    </div>
   </div>

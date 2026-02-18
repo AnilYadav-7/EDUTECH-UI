@@ -1,45 +1,28 @@
-<div class="main-dashboard-container">
-    <div class="dashboard-container" [class.open]="isSidebarOpen">
-        <div class="header">
-            <div *ngIf="firstName && lastName;" class="user-name">
-                {{ firstName }} {{ lastName }}
-            </div>
-           
-        </div>
-        <div class="sidebar">
-            <ul class="nav-items">
-                <li>
-                    <mat-icon>notifications_active</mat-icon>
-                    <a routerLink="/home" routerLinkActive="active">Notification</a>
-                </li>
-                <li>
-                    <mat-icon> message</mat-icon>
-                    <a routerLink="/home" routerLinkActive="active">Messages</a>
-                </li>
-            </ul>
-            <ul class="nav-items">
-                <li>
-                    <mat-icon>settings</mat-icon>
-                    <a routerLink="/admin-layout/account-settings/profile" routerLinkActive="active">Account Settings</a>
-                </li>
-                <li>
-                    <mat-icon>payment</mat-icon>
-                    <a routerLink="/home" routerLinkActive="active">Payment Methods</a>
-                </li>
-            </ul>
-            <ul class="nav-items">
-                <li>
-                    <mat-icon>language</mat-icon>
-                    <a routerLink="/home" routerLinkActive="active">Language</a>
-                </li>
-            </ul>
-            <ul class="nav-items">
-                <li>
-                    <mat-icon>help_outline</mat-icon>
-                    <a routerLink="/home" routerLinkActive="active">Help and Support</a>
-                </li>
-            </ul>
-        </div>
-        <button class="logout-btn" (click)="logout()">Log Out</button>
-    </div>
-</div>
+<aside class="admin-tools">
+  <div class="panel-head">
+    <h2>Admin Tools</h2>
+    <p *ngIf="firstName && lastName">{{ firstName }} {{ lastName }}</p>
+  </div>
+
+  <nav class="tool-nav">
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Overview</a>
+    <a routerLink="/admin-layout/manage-users" routerLinkActive="active">Manage users</a>
+    <a routerLink="/admin-layout/manage-courses" routerLinkActive="active">Manage courses</a>
+    <a routerLink="/admin-layout/account-settings/profile" routerLinkActive="active">Account settings</a>
+  </nav>
+
+  <section class="tool-group">
+    <h3>Insights & Reporting</h3>
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">User activity</a>
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">Adoption funnel</a>
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">Rating and reviews</a>
+  </section>
+
+  <section class="tool-group">
+    <h3>Subscription & Billing</h3>
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">Plans</a>
+    <a routerLink="/admin-layout/admin-dashboard" routerLinkActive="active">Invoices</a>
+  </section>
+
+  <button class="logout-btn" (click)="logout()">Log Out</button>
+</aside>

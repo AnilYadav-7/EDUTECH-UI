@@ -23,6 +23,8 @@ export class AdminNavbarComponent implements OnInit {
   userId: string | null = null;
   firstNameInitial: string | null = null;
   lastNameInitial: string | null = null;
+  wishlistCount = 3;
+  cartCount = 2;
 
   constructor(
     private authService: AuthService,
@@ -33,7 +35,7 @@ export class AdminNavbarComponent implements OnInit {
   @Output() profileClicked = new EventEmitter<void>();
 
   onCartIconClick(): void {
-    this.profileClicked.emit();
+    this.router.navigate(['/admin-layout/account-settings/profile']);
   }
 
   logout() {

@@ -1,12 +1,12 @@
-.bar-chart{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
+.bar-chart {
+  width: 100%;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 
-    canvas{
-        width: 500px;
-        height: 400px;
-    }
-    
+.bar-chart canvas {
+  width: min(100%, 560px) !important;
+  height: 320px !important;
 }

@@ -1,37 +1,70 @@
-<div class="course-content-container ">
-  <div>
-    <!-- Main Content Area -->
-    <div class="main-content">
-      <!-- Video Player Section -->
-      <div class="video-player">
-        <h2>{{ course.name }}</h2>
-        <video controls [src]="videoUrl" class="video-element">Your browser does not support the video tag.</video>
-        <h3>{{ videoTitle }}</h3>
-      </div>
-  
-      <!-- Tabs Section -->
-      <div class="tabs">
-        <button class="tab">Overview</button>
-        <button class="tab">Attachments</button>
-        <button class="tab">Notes</button>
-        <button class="tab">Doubts</button>
-        <button class="tab">Reviews</button>
-      </div>
-  
-    <!-- Sidebar Section -->
-    <div class="sidebar">
-      <h3>Course content</h3>
-      <ul>
-        <li *ngFor="let content of courseContents">
-          <span (click)="selectVideo(content.contentUrl, content.section)" style="cursor: pointer;">
-            {{ content.section }} ({{ content.completed }}/{{ content.total }} | {{ content.duration }})
-          </span>
-        </li>
-      </ul>
+<div class="course-player-container">
+  <!-- Main Video Area -->
+  <div class="video-section">
+    <div class="video-player">
+      <iframe
+        *ngIf="embedUrl"
+        [src]="embedUrl | safeUrl"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        class="video-iframe">
+      </iframe>
     </div>
-  </div> 
+
+    <div class="video-info">
+      <h2>{{ currentLesson?.title || 'Select a lesson' }}</h2>
+      <p class="lesson-description">{{ currentLesson?.description }}</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="content-tabs">
+      <button 
+        class="tab" 
+        [class.active]="activeTab === 'overview'"
+        (click)="setActiveTab('overview')">
+        Overview
+      </button>
+      <button 
+        class="tab" 
+        [class.active]="activeTab === 'notes'"
+        (click)="setActiveTab('notes')">
+        Notes
+      </button>
+      <button 
+        class="tab" 
+        [class.active]="activeTab === 'doubts'"
+        (click)="setActiveTab('doubts')">
+        Q&A
+      </button>
+      <button 
+        class="tab" 
+        [class.active]="activeTab === 'reviews'"
+        (click)="setActiveTab('reviews')">
+        Reviews
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <div *ngIf="activeTab === 'overview'" class="overview-content">
+        <h3>About this lesson</h3>
+        <p>{{ currentLesson?.description || 'No description available' }}</p>
+      </div>
+      <div *ngIf="activeTab === 'notes'" class="notes-content">
+        <p>Your notes will appear here</p>
+      </div>
+      <div *ngIf="activeTab === 'doubts'" class="doubts-content">
+        <p>Ask questions and get answers</p>
+      </div>
+      <div *ngIf="activeTab === 'reviews'" class="reviews-content">
+        <p>Course reviews</p>
+      </div>
+    </div>
+  </div>
 </div>
 
-<app-course-content-sidebar [course]="course"></app-course-content-sidebar>
-
-</div>
+<app-course-content-sidebar 
+  [course]="course"
+  (lessonSelected)="onLessonSelect($event)">
+</app-course-content-sidebar>

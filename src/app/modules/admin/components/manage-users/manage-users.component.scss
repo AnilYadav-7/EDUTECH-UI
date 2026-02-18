@@ -6,8 +6,12 @@
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.section-title {
+    margin-bottom: 0;
+}
+
 .search-bar {
-    width: 40%;
+    width: 100%;
     justify-content: space-between;
     align-items: center;
     padding: 15px;
@@ -42,6 +46,12 @@
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease;
+}
+
+.btn-outline {
+    background: #fff;
+    color: #374151;
+    border: 1px solid #cbd5e1;
 }
 
 .search-bar button:hover {
@@ -84,6 +94,36 @@
     cursor: pointer;
     transition: background-color 0.3s ease, color 0.3s ease;
 } 
+
+.state-message {
+    margin-top: 6px;
+    color: #374151;
+}
+
+.user-details-card {
+    margin-top: 1rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #fff;
+    padding: 1rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8rem;
+}
+
+.card-header h3 {
+    margin: 0;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 0.35rem 1rem;
+}
 
 .btn-view {
     background-color: #28a745;

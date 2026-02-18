@@ -49,19 +49,66 @@ export class UserService {
     );
   }
 
-  requestPasswordReset(email: string): Observable<Response> {
-    return this.http.post<Response>(`${this.apiUrl}/request-password-reset`, { email }, {
+  requestPasswordReset(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/request-password-reset`, { email }, {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     }).pipe(
       catchError(this.authService.handleError)
     );
   }
-  
-  resetPassword(token: string, newPassword: string): Observable<Response> {
-    return this.http.post<Response>(`${this.apiUrl}/reset-password`, { token, newPassword }, {
+
+  sendForgotPasswordOtp(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/forgot-password/send-otp`, { email }, {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     }).pipe(
       catchError(this.authService.handleError)
     );
-  }  
+  }
+
+  verifyForgotPasswordOtp(email: string, otp: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/forgot-password/verify-otp`, { email, otp }, {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    }).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
+
+  resetForgotPassword(email: string, newPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/forgot-password/reset`, { email, newPassword }, {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    }).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
+
+  resetPassword(token: string, newPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/reset-password`, { token, newPassword }, {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    }).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
+
+  getUserCounts(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/user-counts`, {
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    }).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
+
+  uploadProfileImage(id: number, file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<any>(`${this.apiUrl}/upload-image/${id}`, formData).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
+
+  getProfileImage(id: number): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/profile-image/${id}`, { responseType: 'blob' }).pipe(
+      catchError(this.authService.handleError)
+    );
+  }
 }

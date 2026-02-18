@@ -1,112 +1,187 @@
-<div class="register-container animated-bg">
-  <div class="register-header animate-fade-in">
-    <mat-icon class="back-icon" (click)="navigateBack()"><i class="fa-solid fa-reply"></i></mat-icon>
-    <mat-icon class="company-icon">school</mat-icon>
-    <h2>COMPANY</h2>
-  </div>
+<div class="register-shell">
+  <section class="register-promo">
+    <div class="brand-row">
+      <img src="http://startahb.com/assets/startahb-logo.jpg" alt="StartAhb Logo" class="brand-logo" />
+      <p class="eyebrow">STARTAHB LEARNING PLATFORM</p>
+    </div>
+    <h1>Start your journey with the Startahb Learning Platform.</h1>
+    <p>
+      Create your account once, choose your role, and move into a practical learning experience built for outcomes.
+    </p>
 
-  <div class="welcome-header">
-    <h1>Welcome!</h1>
-  </div>
+    <div class="promo-badges">
+      <article>
+        <mat-icon>school</mat-icon>
+        <h3>Learn From Experts</h3>
+        <p>Industry-ready lessons and mentor-backed learning tracks.</p>
+      </article>
+      <article>
+        <mat-icon>emoji_events</mat-icon>
+        <h3>Build Real Skills</h3>
+        <p>Hands-on projects and guided practice to boost confidence.</p>
+      </article>
+      <article>
+        <mat-icon>rocket_launch</mat-icon>
+        <h3>Grow Your Career</h3>
+        <p>Follow role-focused paths and move faster toward outcomes.</p>
+      </article>
+    </div>
+  </section>
 
-  <div class="page-container card-form animate-slide-up">
-    <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
-      <!-- First Name Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>First Name <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>person</mat-icon>
-        <input matInput type="text" formControlName="firstName" placeholder="First Name" required autocomplete="firstName" />
-        <mat-error *ngIf="registerForm.get('firstName')?.hasError('required')">First Name is required.</mat-error>
-      </mat-form-field>
-
-      <!-- Last Name Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Last Name <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>person</mat-icon>
-        <input matInput type="text" formControlName="lastName" placeholder="Last Name" required autocomplete="lastName" />
-        <mat-error *ngIf="registerForm.get('lastName')?.hasError('required')">Last Name is required.</mat-error>
-      </mat-form-field>
-
-      <!-- Username Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Username <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>person</mat-icon>
-        <input matInput type="text" formControlName="username" placeholder="Username" required autocomplete="username" />
-        <mat-error *ngIf="registerForm.get('username')?.hasError('required')">Username is required.</mat-error>
-        <mat-error *ngIf="registerForm.get('username')?.hasError('minlength')">Username must be at least 3 characters long.</mat-error>
-      </mat-form-field>
-
-      <!-- Email Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Email <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>email</mat-icon>
-        <input matInput type="email" formControlName="email" placeholder="Email" required />
-      </mat-form-field>
-
-      <!-- Mobile Number Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Mobile No <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>phone</mat-icon>
-        <input matInput type="number" formControlName="mobile_no" placeholder="Mobile Number" inputmode="numeric" required />
-      </mat-form-field>
-
-      <!-- Password Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Password <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>lock</mat-icon>
-        <input
-          matInput
-          type="password"
-          formControlName="password"
-          placeholder="Password (min 8 characters)"
-          required
-          autocomplete="new-password"
-          (input)="onPasswordChange()"
-        />
-        <mat-error *ngIf="passwordLengthError()">Password must be at least 8 characters long.</mat-error>
-        <mat-error *ngIf="passwordAlphanumericError()">Password must be alphanumeric (letters and numbers only).</mat-error>
-      </mat-form-field>
-
-      <!-- Password Strength Progress Bar -->
-      <mat-progress-bar mode="determinate" [value]="passwordStrength"></mat-progress-bar>
-      <div *ngIf="passwordStrength < 30" class="password-strength-message">Weak password</div>
-      <div *ngIf="passwordStrength >= 30 && passwordStrength < 60" class="password-strength-message">Moderate password</div>
-      <div *ngIf="passwordStrength >= 60" class="password-strength-message">Strong password</div>
-
-      <!-- Confirm Password Field -->
-      <mat-form-field appearance="fill">
-        <mat-label>Confirm <span class="mandatory"></span></mat-label>
-        <mat-icon matPrefix>lock</mat-icon>
-        <input
-          matInput
-          [type]="hideConfirmPassword ? 'password' : 'text'"
-          formControlName="confirmPassword"
-          placeholder="Re-enter Password"
-          required
-          autocomplete="new-password"
-        />
-      </mat-form-field>
-      <mat-error *ngIf="mismatchError()" class="error-message">
-        Passwords do not match. Please re-enter.
-      </mat-error>
-
-      <!-- Register Button -->
-      <button class="btn-register" type="submit" [disabled]="!registerForm.valid">
-        Register
+  <section class="register-card-wrap">
+    <div class="register-card">
+      <button type="button" mat-button class="back-link" (click)="navigateBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
       </button>
 
-      <!-- Privacy and Terms -->
-      <div class="privacy-terms">
-        <p>
-          You are agreeing to the <b>Terms of Services</b> and <b>Privacy Policy</b>
-        </p>
-      </div>
-    </form>
+      <h2>Create Account</h2>
+      <p class="card-subtitle">Use backend-supported fields to register a new user.</p>
 
-    <!-- Login Link -->
-    <div class="already-account">
-      Already have an account?
-      <a class="login-link" (click)="navigateToLogin()">Log in</a>
+      <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+        <div class="name-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>First Name</mat-label>
+            <mat-icon matPrefix>badge</mat-icon>
+            <input
+              matInput
+              type="text"
+              formControlName="firstName"
+              placeholder="Enter first name"
+              autocomplete="given-name"
+            />
+            <mat-error *ngIf="registerForm.get('firstName')?.hasError('required')">
+              First name is required.
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('firstName')?.hasError('minlength')">
+              First name must be at least 2 characters.
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Last Name</mat-label>
+            <mat-icon matPrefix>person</mat-icon>
+            <input
+              matInput
+              type="text"
+              formControlName="lastName"
+              placeholder="Enter last name"
+              autocomplete="family-name"
+            />
+            <mat-error *ngIf="registerForm.get('lastName')?.hasError('required')">
+              Last name is required.
+            </mat-error>
+            <mat-error *ngIf="registerForm.get('lastName')?.hasError('minlength')">
+              Last name must be at least 2 characters.
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input
+            matInput
+            type="text"
+            formControlName="username"
+            placeholder="Choose a username"
+            autocomplete="username"
+          />
+          <mat-error *ngIf="registerForm.get('username')?.hasError('required')">
+            Username is required.
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('username')?.hasError('minlength')">
+            Username must be at least 3 characters.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <mat-icon matPrefix>mail</mat-icon>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+          />
+          <mat-error *ngIf="registerForm.get('email')?.hasError('required')">
+            Email is required.
+          </mat-error>
+          <mat-error *ngIf="registerForm.get('email')?.hasError('email')">
+            Enter a valid email address.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Role</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-select formControlName="role">
+            <mat-option *ngFor="let role of roleOptions" [value]="role.value">
+              {{ role.label }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="registerForm.get('role')?.hasError('required')">
+            Role is required.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Create a strong password"
+            autocomplete="new-password"
+            (input)="onPasswordChange()"
+          />
+          <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="registerForm.get('password')?.hasError('required')">
+            Password is required.
+          </mat-error>
+          <mat-error *ngIf="passwordLengthError()">
+            Password must be at least 8 characters.
+          </mat-error>
+          <mat-error *ngIf="passwordAlphanumericError()">
+            Include uppercase, lowercase, number, and special character.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-progress-bar mode="determinate" [value]="passwordStrength"></mat-progress-bar>
+        <p class="strength-message" [class.strong]="passwordStrength >= 60">
+          {{ passwordStrength < 30 ? 'Weak password' : passwordStrength < 60 ? 'Moderate password' : 'Strong password' }}
+        </p>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Confirm Password</mat-label>
+          <mat-icon matPrefix>verified_user</mat-icon>
+          <input
+            matInput
+            [type]="hideConfirmPassword ? 'password' : 'text'"
+            formControlName="confirmPassword"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+          />
+          <button mat-icon-button matSuffix type="button" (click)="toggleConfirmPasswordVisibility()">
+            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <p class="inline-error" *ngIf="mismatchError()">Passwords do not match.</p>
+
+        <button mat-flat-button class="submit-btn" type="submit" [disabled]="registerForm.invalid || isSubmitting">
+          {{ isSubmitting ? 'Creating Account...' : 'Create Account' }}
+        </button>
+      </form>
+
+      <div class="signin-link">
+        Already have an account?
+        <button type="button" mat-button (click)="navigateToLogin()">Sign In</button>
+      </div>
     </div>
-  </div>
+  </section>
 </div>

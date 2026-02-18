@@ -24,7 +24,6 @@ import { ManageUsersComponent } from './modules/admin/components/manage-users/ma
 import { InstructorLayoutComponent } from './shared/components/instructor-layout/instructor-layout.component';
 import { AccountSettingsComponent } from './modules/admin/components/account-settings/account-settings.component';
 import { AdminSidebarComponent } from './modules/admin/components/admin-sidebar/admin-sidebar.component';
-import { RoleGuard } from './core/guards/role.guard';
 import { MessagesComponent } from './modules/student/components/sidebar-component/messages/messages.component';
 import { InstructorDashboardComponent } from './modules/instructor/instructor-dashboard/instructor-dashboard.component';
 import { CreateCourseComponent } from './modules/instructor/component/create-course/create-course.component';
@@ -46,8 +45,7 @@ export const routes: Routes = [
   {
     path: 'layout',
     component: LayoutComponent,
-    canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_USER'] },
+    canActivate: [authGuard],
     children: [
       { path: 'dashboard', component: HomeSectionComponent },
       { path: 'navbar', component: NavbarComponent },
@@ -71,8 +69,7 @@ export const routes: Routes = [
   {
     path: 'admin-layout',
     component: AdminLayoutComponent,
-    canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_ADMIN'] },
+    canActivate: [authGuard],
     children: [
     { path:'admin-dashboard', component:AdminDashboardComponent },
     { path: 'manage-courses', component: ManageCoursesComponent },
@@ -90,8 +87,7 @@ export const routes: Routes = [
   {
     path: 'instructor-layout', 
     component: InstructorLayoutComponent,
-    canActivate: [authGuard, RoleGuard],
-    data: { roles: ['ROLE_INSTRUCTOR'] }, 
+    canActivate: [authGuard], 
     children: [
    {path:'', component: InstructorDashboardComponent},
     { path: 'create-courses', component: CreateCourseComponent },

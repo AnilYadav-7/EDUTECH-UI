@@ -1,46 +1,42 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { CommonModule, Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatInputModule } from '@angular/material/input';
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatInputModule } from '@angular/material/input';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { Router, RouterModule } from '@angular/router';
+import { finalize } from 'rxjs/operators';
 import { AuthService } from 'src/app/core/services/authservice/auth.service';
-import { TokenService } from 'src/app/core/services/tokenservice/token.service';
-import { ForgotPasswordPopupComponent } from '../forgot-password-popup/forgot-password-popup.component';
-import { Location } from '@angular/common';
 import { NavigationService } from 'src/app/core/services/navigationservice/navigation.service';
+import { TokenService } from 'src/app/core/services/tokenservice/token.service';
 
 @Component({
   selector: 'app-login',
+  standalone: true,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
-  standalone: true,
   imports: [
+    CommonModule,
     ReactiveFormsModule,
     RouterModule,
     MatFormFieldModule,
     MatInputModule,
     MatIconModule,
     MatButtonModule,
-    CommonModule,
-    MatDialogModule,
+    MatSnackBarModule,
   ],
 })
 export class LoginComponent {
-  hidePassword: boolean = true;
+  hidePassword = true;
+  isSubmitting = false;
   loginForm: FormGroup;
-  errorMessage: string = '';
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    public dialog: MatDialog,
     private authService: AuthService,
     private tokenService: TokenService,
     private snackBar: MatSnackBar,
@@ -48,69 +44,58 @@ export class LoginComponent {
     private navigationService: NavigationService
   ) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
-      password: ['',[Validators.required]],
-      rememberMe: [false],
+      username: ['', [Validators.required, Validators.minLength(3)]],
+      password: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
 
   onLogin(): void {
-    if (this.loginForm.valid) {
-      const email = this.loginForm.get('email')?.value ?? '';
-      const password = this.loginForm.get('password')?.value ?? '';
-      const rememberMe = this.loginForm.get('rememberMe')?.value ?? false;
-
-      this.authService
-        .login({ username: email, password })
-        .subscribe({
-          next: (response) => {
-            this.tokenService.storeTokens(
-              response.data.accessToken,
-              response.data.refreshToken
-            );
-            this.navigationService.navigateBasedOnRole();
-          },
-          error: (error: HttpErrorResponse) => this.handleLoginError(error),
-        });
-    } else {
-      this.snackBar.open(
-        'Please fill in all required fields correctly.',
-        'Close',
-        {
-          duration: 3000,
-          panelClass: ['error-snackbar'],
-        }
-      );
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      this.snackBar.open('Please fill in all required fields correctly.', 'Close', {
+        duration: 3000,
+        panelClass: ['error-snackbar'],
+      });
+      return;
     }
+
+    const username = this.loginForm.get('username')?.value?.trim() ?? '';
+    const password = this.loginForm.get('password')?.value ?? '';
+    this.isSubmitting = true;
+
+    this.authService
+      .login({ username, password })
+      .pipe(finalize(() => (this.isSubmitting = false)))
+      .subscribe({
+        next: (response) => {
+          const session = this.authService.extractAuthSession(response);
+          if (!session.accessToken || !session.refreshToken) {
+            this.snackBar.open('Login response is missing access/refresh tokens.', 'Close', {
+              duration: 4000,
+              panelClass: ['error-snackbar'],
+            });
+            return;
+          }
+
+          this.tokenService.storeTokens(session.accessToken, session.refreshToken);
+          this.navigationService.navigateBasedOnRole();
+        },
+        error: (error: HttpErrorResponse) => this.handleLoginError(error),
+      });
   }
 
   private handleLoginError(error: HttpErrorResponse): void {
-    console.error(error);
+    const message =
+      error.error?.message || error.message || 'Unable to sign in right now. Please try again.';
 
-    if (error.status === 401) {
-      this.snackBar.open('Invalid username or password.', 'Close', {
-        duration: 3000,
-        panelClass: ['error-snackbar'],
-      });
-    } else if (error.status >= 500) {
-      this.snackBar.open(
-        'Server error occurred. Please try again later.',
-        'Close',
-        {
-          duration: 3000,
-          panelClass: ['error-snackbar'],
-        }
-      );
-    } else {
-      this.snackBar.open(`${error.message}`, 'Close', {
-        duration: 3000,
-        panelClass: ['error-snackbar'],
-      });
-    }
+    this.snackBar.open(message, 'Close', {
+      duration: 3500,
+      panelClass: ['error-snackbar'],
+    });
   }
 
   ForgotPassword(): void {
-    this.dialog.open(ForgotPasswordPopupComponent);
+    this.router.navigate(['/forgot-password']);
   }
 
   togglePasswordVisibility(): void {
@@ -118,13 +103,8 @@ export class LoginComponent {
   }
 
   passwordLengthError(): boolean {
-    
-    return false;
-  }
-
-  passwordAlphanumericError(): boolean {
-
-    return false;
+    const passwordControl = this.loginForm.get('password');
+    return !!passwordControl && passwordControl.touched && passwordControl.hasError('minlength');
   }
 
   navigateToRegister(): void {

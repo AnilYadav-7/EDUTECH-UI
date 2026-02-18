@@ -1,104 +1,83 @@
-.main-dashboard-container {
-    display: flex;
-    background-color: transparent;
-    justify-content: end;
+.admin-tools {
+  min-height: calc(100vh - 72px);
+  background: #f9fafb;
+  padding: 1.1rem 1rem;
+  border-right: 1px solid #dde3ea;
+  position: sticky;
+  top: 72px;
+}
 
-    .collapse-open {
-        display: flex;
-        position: absolute;
-        top: 50%;
-        right: 25%;
-    }
+.panel-head h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  color: #111827;
+  font-weight: 700;
+}
 
-    .dashboard-container {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        width: 260px;
-        height: 600px;
-        background-color: #fff;
-        position: fixed;
-        border-right: #ccc 1px solid;
-        right: -260px;
-        transition: right 0.3s ease;
-        z-index: 1000;
+.panel-head p {
+  margin: 0.4rem 0 1rem;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
 
-        &.open {
-            right: 0;
-        }
+.tool-nav,
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
 
+.tool-group {
+  padding-top: 0.8rem;
+  border-top: 1px solid #e3e8ef;
+}
 
+.tool-group h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.02rem;
+  color: #111827;
+}
 
-        .header {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 5px 10px;
-            gap: 80px;
-            border-bottom: 1px solid #ccc;
+.admin-tools a {
+  text-decoration: none;
+  color: #1f2937;
+  font-size: 0.96rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.2s ease;
+}
 
-            .user-name {
-                font-size: 1.3rem;
-                font-weight: 500;
-            }
+.admin-tools a:hover {
+  background: #eef2f7;
+}
 
-            .toggole-icon-close {
-                img {
-                    width: 30px;
-                    height: 30px;
-                    border-radius: 50%;
-                }
-            }
-        }
+.admin-tools a.active {
+  background: #e5ebf5;
+  font-weight: 700;
+}
 
-        .sidebar {
-            display: flex;
-            flex-direction: column;
+.logout-btn {
+  margin-top: 0.6rem;
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  background: #ffffff;
+  color: #111827;
+  font-weight: 600;
+  cursor: pointer;
+}
 
-            .nav-items {
-                display: flex;
-                flex-direction: column;
-                gap: 4px;
-                padding-left: 12px;
+.logout-btn:hover {
+  background: #f3f4f6;
+}
 
-                li {
-                    display: flex;
-                    gap: 8px;
-                    align-items: center;
-                    padding: 10px;
-                    cursor: pointer;
-
-                    a {
-                        color: #000;
-                        font-size: 1.1rem;
-                    }
-
-                    mat-icon {
-                        font-size: 1.3rem;
-                    }
-
-                }
-            }
-        }
-
-        .logout-btn {
-            width: 150px;
-            border: 1px solid #ccc;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 1.1rem;
-            background-color: transparent;
-            cursor: pointer;
-        }
-
-
-    }
-
-    li {
-        list-style-type: none;
-    }
-
-    a {
-        text-decoration: none;
-    }
+@media (max-width: 960px) {
+  .admin-tools {
+    position: static;
+    min-height: auto;
+    border-right: none;
+    border-bottom: 1px solid #dde3ea;
+  }
 }

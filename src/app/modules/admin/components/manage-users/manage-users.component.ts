@@ -1,18 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
-import { TokenService } from 'src/app/core/services/tokenservice/token.service';
+import { UserService } from 'src/app/core/services/userservice/user.service';
 
 interface User {
   id: number;
-  firstName: string;
-  lastName: string;
+  firstName?: string;
+  lastName?: string;
   username: string;
   email: string;
-  mobile_no: string;
-  roles: string[];
+  mobile_no?: string;
+  roles: string[] | { id?: number; roleName?: string; name?: string }[];
 }
 @Component({
   selector: 'app-manage-users',
@@ -22,17 +21,20 @@ interface User {
   styleUrls: ['./manage-users.component.scss']
 })
 export class ManageUsersComponent implements OnInit {
-  searchFilter: string = 'All'; 
+  searchFilter: string = 'All';
   searchPlaceholder: string = 'Get All User Data';
   searchTerm: string = '';
   roleFilter: string = 'all';
-  users: User[] = []; 
-  filteredUsers: User[] = []; 
+  users: User[] = [];
+  filteredUsers: User[] = [];
+  selectedUser: User | null = null;
+  isLoading = false;
+  isDetailsLoading = false;
+  deletingUserId: number | null = null;
 
   constructor(
-    private http: HttpClient,
-    private tokenService: TokenService,
-    private route: ActivatedRoute
+    private userService: UserService,
+    private route: ActivatedRoute,
   ) {
     this.filteredUsers = [...this.users];
   }
@@ -45,35 +47,24 @@ export class ManageUsersComponent implements OnInit {
   }
 
   fetchUsers(): void {
-    const token = this.tokenService.getAccessToken();
-    
-    if (!token) {
-      this.handleError('User is not authenticated. Please log in again.');
-      return;
-    }
-  
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
- 
-    let params = new HttpParams();
-    if (this.roleFilter !== 'all') {
-      params = params.append('role', this.roleFilter);
-    }
-  
-    const url = 'http://localhost:8080/api/v1/users';
-  
-    // Perform the HTTP GET request
-    this.http.get<any>(url, { headers, params }).subscribe(
-      (response) => {
-        if (response && response.data && Array.isArray(response.data)) {
-          this.users = response.data;
-          this.filterUsers();
-        } else {
-          console.error('Invalid user data in response', response);
-          this.handleError('Failed to fetch users. Please try again later.');
-        }
+    this.isLoading = true;
+    this.userService.getAllUsers().subscribe({
+      next: (response: any) => {
+        this.isLoading = false;
+        const users = Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response)
+            ? response
+            : [];
+
+        this.users = users;
+        this.filterUsers();
       },
-      (error) => this.handleErrorFromHttp(error)
-    );
+      error: (error) => {
+        this.isLoading = false;
+        this.handleErrorFromHttp(error);
+      },
+    });
   }
 
   private handleError(message: string): void {
@@ -97,7 +88,7 @@ export class ManageUsersComponent implements OnInit {
       this.filteredUsers = [...this.users];
     } else {
       this.filteredUsers = this.users.filter(user =>
-        user.roles.includes(`ROLE_${this.roleFilter.toUpperCase()}`)
+        this.getRoleNames(user).includes(`ROLE_${this.roleFilter.toUpperCase()}`)
       );
     }
   }
@@ -135,7 +126,7 @@ export class ManageUsersComponent implements OnInit {
         break;
       case 'name':
         this.filteredUsers = this.users.filter(user =>
-          user.username.toLowerCase().includes(searchTermLower)
+          `${user.firstName ?? ''} ${user.lastName ?? ''} ${user.username}`.toLowerCase().includes(searchTermLower)
         );
         break;
       case 'id':
@@ -150,12 +141,12 @@ export class ManageUsersComponent implements OnInit {
         break;
       case 'email':
         this.filteredUsers = this.users.filter(user=>
-          user.email.toLowerCase().includes(this.searchTerm)
+          user.email.toLowerCase().includes(searchTermLower)
         );
         break;
       case 'mobile':
         this.filteredUsers = this.users.filter(user =>
-          user.mobile_no.toLowerCase().includes(this.searchTerm)
+          (user.mobile_no ?? '').toLowerCase().includes(searchTermLower)
         );
         break;
       default:
@@ -168,32 +159,59 @@ export class ManageUsersComponent implements OnInit {
   }
 
   onView(userId: number): void {
-    alert('Viewing details for User ID: ' + userId);
-  }
-
-  onUpdate(userId: number): void {
-    alert('Updating User ID: ' + userId);
+    this.isDetailsLoading = true;
+    this.userService.getUserById(userId).subscribe({
+      next: (response: any) => {
+        this.isDetailsLoading = false;
+        this.selectedUser = response?.data ?? response;
+      },
+      error: (error) => {
+        this.isDetailsLoading = false;
+        console.error('Error fetching user details:', error);
+        alert('Failed to fetch user details. Please try again.');
+      },
+    });
   }
 
   onDelete(userId: number): void {
-    const token = this.tokenService.getAccessToken();
-    if (!token) {
-      alert('User is not authenticated. Please log in again.');
+    const confirmed = window.confirm('Delete this user permanently?');
+    if (!confirmed) {
       return;
     }
 
-    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-    const url = `http://localhost:8080/api/v1/users/${userId}`;
-    this.http.delete(url, { headers }).subscribe(
-      () => {
+    this.deletingUserId = userId;
+    this.userService.deleteUser(userId).subscribe({
+      next: () => {
+        this.deletingUserId = null;
         this.users = this.users.filter(user => user.id !== userId);
-        this.filteredUsers = [...this.users];
+        this.filterUsers();
+        if (this.selectedUser?.id === userId) {
+          this.selectedUser = null;
+        }
         alert('User successfully deleted!');
       },
-      (error) => {
+      error: (error) => {
+        this.deletingUserId = null;
         console.error('Error deleting user:', error);
         alert('Failed to delete user. Please try again later.');
       }
-    );
+    });
+  }
+
+  clearSelectedUser(): void {
+    this.selectedUser = null;
+  }
+
+  getRoleNames(user: User): string[] {
+    if (!Array.isArray(user.roles)) {
+      return [];
+    }
+
+    return user.roles.map((role: any) => {
+      if (typeof role === 'string') {
+        return role;
+      }
+      return role?.roleName ?? role?.name ?? '';
+    }).filter((roleName: string) => roleName.length > 0);
   }
 }

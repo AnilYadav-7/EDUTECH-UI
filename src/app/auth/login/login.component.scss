@@ -1,175 +1,208 @@
-.login-container {
-  max-width: 400px;
-  margin: auto;
-  padding: 20px;
-  background-color: #ffffff;
-  border-radius: 8px;
-  box-shadow: 0 5px 4px rgba(205, 141, 2, 0.963);
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(1.5rem, 3vw, 4rem);
+  padding: clamp(1.5rem, 3vw, 3rem);
+  background:
+    radial-gradient(circle at 10% 15%, #1b5fa5 0%, transparent 35%),
+    radial-gradient(circle at 90% 85%, #f0a43a 0%, transparent 28%),
+    linear-gradient(130deg, #0f2741, #124b79 48%, #0f3154);
+}
+
+.auth-promo {
+  color: #f9fbff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 2.5vw, 2.5rem);
+
+  .eyebrow {
+    width: fit-content;
+    margin: 0;
+    color: #d7eaff;
+    letter-spacing: 0.12em;
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0 0 1rem;
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2rem, 2.8vw, 3.2rem);
+    line-height: 1.12;
+  }
+
+  .subtitle {
+    margin: 0;
+    max-width: 44ch;
+    color: rgba(249, 251, 255, 0.86);
+    line-height: 1.65;
+  }
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0 0 1.25rem;
+}
+
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 14px;
+  border: 2px solid rgba(225, 237, 255, 0.48);
+  object-fit: contain;
+  background: #0f2741;
+  padding: 4px;
+  display: block;
+  box-shadow: 0 10px 24px rgba(7, 21, 38, 0.35);
+}
+
+.highlight-grid {
+  margin-top: 2rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  article {
+    background: rgba(11, 26, 46, 0.42);
+    border: 1px solid rgba(211, 228, 255, 0.24);
+    border-radius: 1rem;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+
+  mat-icon {
+    color: #ffd18a;
+  }
+
+  h3 {
+    margin: 0.7rem 0 0.45rem;
+    font-size: 0.95rem;
+  }
+
+  p {
+    margin: 0;
+    color: rgba(232, 240, 255, 0.83);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+}
+
+.auth-card-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: min(100%, 480px);
+  background: #ffffff;
+  border-radius: 1.4rem;
+  border: 1px solid #d9e5f5;
+  box-shadow: 0 28px 70px rgba(11, 38, 67, 0.25);
+  padding: clamp(1.35rem, 2.4vw, 2rem);
 
   h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-family: 'Roboto', sans-serif;
-    font-weight: 500;
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    font-size: 1.7rem;
+    color: #132236;
+  }
+
+  .card-subtitle {
+    margin: 0.6rem 0 1.35rem;
+    color: #5c6f86;
+    line-height: 1.45;
+  }
+
+  form {
+    display: grid;
+    gap: 0.55rem;
   }
 
   mat-form-field {
     width: 100%;
-    margin-bottom: 16px;
   }
+}
 
-  button {
-    display: block;
-    margin: 10px auto;
-    width: 100%;
-    transition: background-color 0.3s ease, transform 0.3s ease; /* Hover effect transition */
-    
-    &:hover {
-      background-color: #0056b3; /* Change button background on hover */
-      color: #fff; /* Ensure text color is white on hover */
-      transform: scale(1.05); /* Slightly enlarge the button on hover */
-    }
+.primary-btn,
+.secondary-btn,
+.ghost-btn {
+  width: 100%;
+  min-height: 2.85rem;
+  border-radius: 0.8rem;
+  font-weight: 700;
+}
+
+.primary-btn {
+  margin-top: 0.25rem;
+  background-color: #0e5fbe !important;
+  color: #ffffff !important;
+}
+
+.primary-btn:disabled {
+  opacity: 0.7;
+}
+
+.link-btn {
+  margin-top: 0.5rem;
+  color: #0e5fbe !important;
+  font-weight: 700;
+  padding: 0;
+}
+
+.separator {
+  margin: 0.9rem 0;
+  border-top: 1px solid #e3ebf7;
+  text-align: center;
+
+  span {
+    display: inline-block;
+    transform: translateY(-0.65rem);
+    background: #ffffff;
+    padding: 0 0.6rem;
+    font-size: 0.8rem;
+    color: #66809c;
   }
+}
 
-  button[mat-button] {
-    text-align: center;
-  }
+.secondary-btn {
+  border: 1px solid #bfd1e8;
+}
 
-  .back-button {
-    margin-bottom: 16px;
-    display: flex;
+.ghost-btn {
+  margin-top: 0.5rem;
+  color: #42607c;
+}
+
+@media (max-width: 1024px) {
+  .auth-shell {
+    grid-template-columns: 1fr;
+    padding: 1.2rem;
     align-items: center;
-    gap: 4px;
-    overflow: hidden; /* Ensure content stays within button bounds */
   }
 
-  .animated-back-button {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem; /* Spacing between icon and text */
-    color: #3f51b5; /* Primary color */
-    transition: color 0.3s ease;
-  
-    &:hover {
-      color: #283593; /* Darker shade on hover */
-    }
-  
-    mat-icon {
-      font-size: 20px;
-      transition: transform 0.3s ease;
-    }
-  
-    span {
-      display: inline-block;
-      transition: transform 0.3s ease;
-    }
-  
-    &:hover span {
-      transform: translateX(-5px); /* Slide back the text on hover */
-    }
+  .highlight-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-promo {
+    padding: 0.8rem 0.35rem;
   }
 
-  .error-message {
-    color: #f44336; // Material Red for error
-    font-size: 14px;
-    margin-top: -10px;
-  } 
-
-  .mandatory {
-    color: red;
-    font-size: 1.2em; /* Adjust the size as needed */
+  .auth-card {
+    border-radius: 1rem;
+    padding: 1.2rem;
   }
-
-  .register-header, .login-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px; /* Adjust spacing as needed */
-  }
-
-  .token-display {
-    margin-top: 20px; /* Adjust spacing as needed */
-    font-size: 1em;
-    color: #333;
-  }
-
-  /* Background Animation */
-  .animated-bg {
-    background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    animation: backgroundAnimation 15s infinite alternate;
-  }
-
-  @keyframes backgroundAnimation {
-    0% { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); }
-    100% { background: linear-gradient(135deg, #c3cfe2, #f5f7fa); }
-  }
-
-  /* Fade-in Animation */
-  .animate-fade-in {
-    animation: fadeIn 2s ease-in-out;
-  }
-
-  @keyframes fadeIn {
-    0% { opacity: 0; }
-    100% { opacity: 1; }
-  }
-
-  /* Slide-up Animation */
-  .animate-slide-up {
-    animation: slideUp 2s ease-in-out;
-  }
-
-  @keyframes slideUp {
-    0% { transform: translateY(30px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-
-  .hide-asterisk {
-    display: none;
-  }
-
-  /* Hover Effects for Form Fields */
-  mat-form-field:hover {
-    border-color: #ffa500; /* Change border color on hover */
-    transition: border-color 0.3s ease;
-  }
-
-  .mat-input-element:hover {
-    border-bottom: 2px solid #ffa500; /* Change bottom border color on hover */
-    transition: border-bottom 0.3s ease;
-  }
-
-  /* Hover Effects for Icon Buttons */
-  mat-icon-button:hover mat-icon {
-    color: #ffa500; /* Change icon color on hover */
-    transform: scale(1.2); /* Slightly enlarge the icon on hover */
-    transition: color 0.3s ease, transform 0.3s ease;
-  }
-  .forgot-password { 
-    margin-top: 10px;
-    cursor: pointer;
-    transition: color 0.3s ease;
-   }
-   .forgot-password:hover {
-    color: #1e90ff;
-  }
-  
-  .forgot-password:active {
-    color: #008000;
-  }
-   .custom-login-btn {
-    background-color: #ffa500 !important; 
-    color: #ffffff !important;
-  }
-  
-  .custom-login-btn:hover {
-    background-color: #ff8c00 !important;
-  }
-  
 }
