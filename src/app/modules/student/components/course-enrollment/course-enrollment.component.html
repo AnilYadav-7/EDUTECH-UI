@@ -1,19 +1,28 @@
-<!-- course-enrollment.component.html -->
 <div class="course-container">
-  <!-- Tabs -->
-  <div class="tabs">
-    <button class="tab" [class.active]="selectedTab === 'all'" (click)="onTabClick('all')">All Courses</button>
-  </div>
-
-  <!-- Course List -->
-  <div class="course-list">
-    <div *ngFor="let course of filteredCourses" class="course-card">
-      <a (click)="goToCourseContent(course)" [routerLink]="['/layout/courses',course.id]" class="course-link">
-        <div class="course-info">
-          <h3 class="course-title">{{ course.name }}</h3>
-          <p class="course-description">{{ course.description }}</p>
-        </div>
-      </a>
+  <div class="course-header">
+    <h2>All Courses</h2>
+    <div class="tabs">
+      <button class="tab" [class.active]="selectedTab === 'all'" (click)="onTabClick('all')">All Courses</button>
     </div>
   </div>
+
+  <div class="course-list" *ngIf="filteredCourses.length > 0; else noCourses">
+    <div *ngFor="let course of filteredCourses" class="course-card" (click)="goToCourseContent(course)" [routerLink]="['/layout/courses',course.id]">
+      <img class="course-thumb" [src]="getThumbnail(course)" [alt]="course.name" />
+      <div class="course-info">
+        <h3 class="course-title">{{ course.name }}</h3>
+        <p class="course-description">{{ course.shortDescription || course.description }}</p>
+        <p class="course-instructor">{{ getInstructorName(course) }}</p>
+        <div class="course-meta">
+          <span>{{ course.level || 'BEGINNER' }}</span>
+          <span>{{ course.durationHours || 0 }}h</span>
+          <span>{{ course.isFree ? 'FREE' : ('Rs ' + (course.price || 0)) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noCourses>
+    <div class="empty-state">No courses available.</div>
+  </ng-template>
 </div>

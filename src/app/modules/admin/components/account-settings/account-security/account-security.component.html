@@ -1,16 +1,47 @@
 <div class="security-container w-75">
-    <h2>Account</h2>
-    <p>Edit your account settings and change your password here</p>
+    <h2>Account Security</h2>
+    <p>Update your email and verify OTP before resetting your password.</p>
+
     <div class="security-form">
-        <label>Email:</label>
-        <input [(ngModel)]="user.email" name="email" required placeholder="Add your email">
-        <label>Current Password:</label>
-        <input [(ngModel)]="user.currentPassword" name="currentPassword" required placeholder="Add your current password">
-        <label>New Password:</label>
-        <input [(ngModel)]="user.password" name="newpassword" required placeholder="Add new your password">
-        <label>Confirm Password:</label>
-        <input [(ngModel)]="user.confirmPassword" name="confirmPassword" required placeholder="Confirm your password">
-        <div class="btn">
-            <button (click)="onSave()">Save</button>
-        </div>
+        <section class="card-block">
+            <h3>Email Address</h3>
+            <label>Email:</label>
+            <input [(ngModel)]="user.email" name="email" placeholder="Add your email" [disabled]="isLoadingUser || isSavingEmail">
+            <small class="hint">If email is empty, add it now. If already available, you can still edit and update it.</small>
+            <div class="btn">
+                <button (click)="saveEmail()" [disabled]="isSavingEmail || isLoadingUser">
+                    {{ isSavingEmail ? 'Saving...' : 'Save Email' }}
+                </button>
+            </div>
+        </section>
+
+        <section class="card-block">
+            <h3>OTP Verification</h3>
+            <label>OTP:</label>
+            <input [(ngModel)]="user.otp" name="otp" placeholder="Enter 6-digit OTP" [disabled]="isSendingOtp || isVerifyingOtp">
+            <div class="btn otp-actions">
+                <button (click)="sendOtp()" [disabled]="isSendingOtp || isResendCooldownActive">
+                    {{ resendOtpButtonLabel }}
+                </button>
+                <button class="secondary" (click)="verifyOtp()" [disabled]="isVerifyingOtp">
+                    {{ isVerifyingOtp ? 'Verifying...' : 'Verify OTP' }}
+                </button>
+            </div>
+            <p class="success" *ngIf="otpVerified">OTP verified successfully.</p>
+        </section>
+
+        <section class="card-block">
+            <h3>Reset Password</h3>
+            <label>New Password:</label>
+            <input [(ngModel)]="user.password" name="newpassword" type="password" placeholder="Add your new password">
+            <label>Confirm Password:</label>
+            <input [(ngModel)]="user.confirmPassword" name="confirmPassword" type="password" placeholder="Confirm your password">
+            <div class="btn">
+                <button (click)="onSave()" [disabled]="!otpVerified || isResettingPassword">
+                    {{ isResettingPassword ? 'Saving...' : 'Reset Password' }}
+                </button>
+            </div>
+            <small class="hint">Password reset is enabled only after OTP verification.</small>
+        </section>
+    </div>
 </div>

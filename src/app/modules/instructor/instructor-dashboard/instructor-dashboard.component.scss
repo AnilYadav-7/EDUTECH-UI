@@ -1,10 +1,100 @@
 .head-text {
-    background-color: #fff;
-    display: flex;
-    color: #000;
-    box-shadow: 0 2px 4px rgba(6, 17, 118, 0.08), 0 4px 12px rgba(6, 17, 118, 0.08);
+  background-color: #fff;
+  color: #000;
+  box-shadow: 0 2px 4px rgba(6, 17, 118, 0.08), 0 4px 12px rgba(6, 17, 118, 0.08);
+  border-radius: 10px;
 }
 
-.reverse {
-    flex-direction: row-reverse;
+.status-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.status-card {
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+}
+
+.status-card h3 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+.status-card p {
+  margin: 4px 0 0;
+  color: #475569;
+  font-weight: 600;
+}
+
+.pending {
+  border-left: 4px solid #f59e0b;
+}
+
+.approved {
+  border-left: 4px solid #22c55e;
+}
+
+.rejected {
+  border-left: 4px solid #ef4444;
+}
+
+.recent-courses {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.recent-courses h4 {
+  margin: 0 0 10px;
+}
+
+.submission-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef2f7;
+}
+
+.submission-row:last-child {
+  border-bottom: none;
+}
+
+.status-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.status-approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-default {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+@media (max-width: 768px) {
+  .status-cards {
+    grid-template-columns: 1fr;
+  }
 }

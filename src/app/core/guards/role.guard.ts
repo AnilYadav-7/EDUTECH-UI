@@ -20,7 +20,7 @@ export class RoleGuard implements CanActivate {
 
     if (!userRole || !requiredRoles.includes(userRole)) {
       console.error('RoleGuard: Access denied. User role:', userRole, 'Required roles:', requiredRoles);
-      this.router.navigate(['/access-denied']);
+      this.router.navigate(['/login-main']);
       return false;
     }
 

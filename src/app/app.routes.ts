@@ -32,6 +32,9 @@ import { PhotoComponent } from './modules/admin/components/account-settings/phot
 import { CreateCourseModulesComponent } from './modules/instructor/component/create-course-modules/create-course-modules.component';
 import { CreateLessonsComponent } from './modules/instructor/component/create-lessons/create-lessons.component';
 import { AccountSecurityComponent } from './modules/admin/components/account-settings/account-security/account-security.component';
+import { RoleGuard } from './core/guards/role.guard';
+import { Role } from './role/role.enum';
+import { MyCoursesComponent } from './modules/instructor/component/my-courses/my-courses.component';
 
 export const routes: Routes = [
   { path: 'cyber', component: FooterSectionComponent },
@@ -51,6 +54,13 @@ export const routes: Routes = [
       { path: 'navbar', component: NavbarComponent },
       { path: 'courses', component: CourseEnrollmentComponent },
       { path: 'courses/:id', component: CourseContentComponent },
+      { path: 'account-settings', component: AccountSettingsComponent,
+        children: [
+          { path: 'profile', component: ProfileComponent },
+          { path: 'photo', component: PhotoComponent },
+          { path: 'account-security', component: AccountSecurityComponent },
+        ]
+      },
       {
         path: 'my-learning',
         component: MyLearningComponent,
@@ -69,10 +79,12 @@ export const routes: Routes = [
   {
     path: 'admin-layout',
     component: AdminLayoutComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, RoleGuard],
+    data: { roles: [Role.Admin] },
     children: [
     { path:'admin-dashboard', component:AdminDashboardComponent },
     { path: 'manage-courses', component: ManageCoursesComponent },
+    { path: 'manage-courses/:id', component: CourseContentComponent },
     { path: 'manage-users', component: ManageUsersComponent },
     { path: 'account-settings', component: AccountSettingsComponent,
       children: [ 
@@ -87,12 +99,21 @@ export const routes: Routes = [
   {
     path: 'instructor-layout', 
     component: InstructorLayoutComponent,
-    canActivate: [authGuard], 
+    canActivate: [authGuard, RoleGuard],
+    data: { roles: [Role.Instructor] },
     children: [
    {path:'', component: InstructorDashboardComponent},
+    { path: 'my-courses', component: MyCoursesComponent },
     { path: 'create-courses', component: CreateCourseComponent },
-      { path: 'create-module', component: CreateCourseModulesComponent},
-    { path: 'create-course-lesson', component: CreateLessonsComponent}
+    { path: 'create-module', component: CreateCourseModulesComponent},
+    { path: 'create-course-lesson', component: CreateLessonsComponent},
+    { path: 'account-settings', component: AccountSettingsComponent,
+      children: [
+        { path: 'profile', component: ProfileComponent },
+        { path: 'photo', component: PhotoComponent },
+        { path: 'account-security', component: AccountSecurityComponent },
+      ]
+    }
     ]},
   { path: '**', redirectTo: '/login' }, 
 ];

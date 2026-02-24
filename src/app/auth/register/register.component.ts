@@ -60,7 +60,8 @@ export class RegisterComponent {
         lastName: ['', [Validators.required, Validators.minLength(2)]],
         username: ['', [Validators.required, Validators.minLength(3)]],
         email: ['', [Validators.required, Validators.email]],
-        role: ['ROLE_USER', [Validators.required]],
+        mobileNo: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
+        role: ['ROLE_USER'],
         password: [
           '',
           [
@@ -91,6 +92,7 @@ export class RegisterComponent {
       lastName: formValue.lastName.trim(),
       username: formValue.username.trim(),
       email: formValue.email.trim(),
+      mobileNo: formValue.mobileNo.trim(),
       password: formValue.password,
       role: [formValue.role],
     };

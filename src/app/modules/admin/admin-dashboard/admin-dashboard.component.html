@@ -2,6 +2,13 @@
   <header class="welcome-panel">
     <h1>Welcome back, {{ currentUserName }}</h1>
     <p>Here's your platform performance overview</p>
+    <div class="counts-status">
+      <span *ngIf="isLoadingCounts">Loading user statistics...</span>
+      <span class="error" *ngIf="!isLoadingCounts && countsErrorMessage">{{ countsErrorMessage }}</span>
+      <button type="button" class="retry-btn" (click)="refreshCounts()" [disabled]="isLoadingCounts">
+        {{ isLoadingCounts ? 'Refreshing...' : 'Refresh Stats' }}
+      </button>
+    </div>
   </header>
 
   <section class="stat-grid">
@@ -30,6 +37,17 @@
     <article class="stat-card">
       <div class="stat-top">
         <span class="icon indigo"><mat-icon>co_present</mat-icon></span>
+        <h3>{{ totalAdmins }}</h3>
+      </div>
+      <p>Total Admins</p>
+      <div class="stat-foot">
+        <span>Access control</span>
+      </div>
+    </article>
+
+    <article class="stat-card">
+      <div class="stat-top">
+        <span class="icon violet"><mat-icon>menu_book</mat-icon></span>
         <h3>{{ totalInstructors }}</h3>
       </div>
       <p>Total Instructors</p>
@@ -41,7 +59,7 @@
     <article class="stat-card">
       <div class="stat-top">
         <span class="icon green"><mat-icon>trending_up</mat-icon></span>
-        <h3>{{ activeLearners }}</h3>
+        <h3>{{ activeLearners }} / {{ totalStudents }}</h3>
       </div>
       <p>Active Learners</p>
       <div class="stat-foot">
@@ -51,7 +69,7 @@
 
     <article class="stat-card">
       <div class="stat-top">
-        <span class="icon violet"><mat-icon>timer</mat-icon></span>
+        <span class="icon cyan"><mat-icon>timer</mat-icon></span>
         <h3>{{ avgMinutesPerLearner }} min</h3>
       </div>
       <p>Avg Time Per Learner</p>

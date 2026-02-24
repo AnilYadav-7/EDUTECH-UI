@@ -43,22 +43,22 @@ export const jwtInterceptor: HttpInterceptorFn = (
           return authService.refreshAccessToken().pipe(
             switchMap((response: any) => {
               isRefreshing = false;
-              const newToken = response?.accessToken;
+              const session = authService.extractAuthSession(response);
+              const newToken = session.accessToken;
               if (newToken) {
-                localStorage.setItem('accessToken', newToken);
-              refreshTokenSubject.next(newToken);
+                refreshTokenSubject.next(newToken);
 
-              // Retry the failed request with the new token
-              const clonedRequest = req.clone({
-                setHeaders: {
-                  Authorization: `Bearer ${newToken}`,
-                },
-              });
-              return next(clonedRequest);
-            } else {
-              authService.logout();
-              return throwError(() => new Error('Session expired. Please log in again.'));
-            }
+                // Retry the failed request with the new token
+                const clonedRequest = req.clone({
+                  setHeaders: {
+                    Authorization: `Bearer ${newToken}`,
+                  },
+                });
+                return next(clonedRequest);
+              } else {
+                authService.logout();
+                return throwError(() => new Error('Session expired. Please log in again.'));
+              }
             }),
             catchError((refreshError) => {
               isRefreshing = false;

@@ -6,6 +6,7 @@ import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 import { TokenService } from '../tokenservice/token.service';
 import { jwtDecode } from 'jwt-decode';
+import { ApiService } from '../apiservice/api.service';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,8 @@ export class AuthService {
   constructor(
     private http: HttpClient,
     private router: Router,
-    private tokenService: TokenService
+    private tokenService: TokenService,
+    private apiService: ApiService
   ) {}
 
   postData(data: { name: string; description: string }): Observable<any> {
@@ -80,6 +82,7 @@ export class AuthService {
     lastName?: string;
     username: string;
     email: string;
+    mobileNo: string;
     password: string;
     role?: string | string[];
   }): Observable<any> {
@@ -95,7 +98,12 @@ export class AuthService {
    * @param user - User credentials (email and password).
    * @returns Observable of response with tokens.
    */ 
-  login(credentials: { username: string; password: string }): Observable<any> {
+  login(credentials: {
+    username?: string;
+    email?: string;
+    mobileNo?: string;
+    password: string;
+  }): Observable<any> {
     return this.http
       .post(`${this.apiUrl}/login`, credentials, {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
@@ -200,6 +208,7 @@ export class AuthService {
    */
   logout(): void {
     this.tokenService.clearTokens();
+    this.apiService.clearWorkflowData();
     this.router.navigate(['/login']);
   }
 

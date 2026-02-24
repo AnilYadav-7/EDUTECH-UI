@@ -10,6 +10,7 @@ interface User {
   lastName?: string;
   username: string;
   email: string;
+  mobileNo?: string;
   mobile_no?: string;
   roles: string[] | { id?: number; roleName?: string; name?: string }[];
 }
@@ -57,7 +58,10 @@ export class ManageUsersComponent implements OnInit {
             ? response
             : [];
 
-        this.users = users;
+        this.users = users.map((user: any) => ({
+          ...user,
+          mobile_no: user?.mobile_no ?? user?.mobileNo ?? '',
+        }));
         this.filterUsers();
       },
       error: (error) => {
@@ -84,13 +88,78 @@ export class ManageUsersComponent implements OnInit {
   
 
   filterUsers() {
-    if (this.roleFilter === 'all') {
-      this.filteredUsers = [...this.users];
-    } else {
-      this.filteredUsers = this.users.filter(user =>
-        this.getRoleNames(user).includes(`ROLE_${this.roleFilter.toUpperCase()}`)
-      );
+    const normalizedSearchTerm = this.searchTerm.trim();
+    const roleFilteredUsers = this.getRoleFilteredUsers();
+
+    if (!normalizedSearchTerm) {
+      this.filteredUsers = [...roleFilteredUsers];
+      return;
     }
+
+    const searchTermLower = normalizedSearchTerm.toLowerCase();
+    const parsedId = Number(normalizedSearchTerm);
+
+    switch (this.searchFilter) {
+      case 'All':
+        this.filteredUsers = roleFilteredUsers.filter(user => this.matchesAllFields(user, searchTermLower, normalizedSearchTerm, parsedId));
+        break;
+      case 'name':
+        this.filteredUsers = roleFilteredUsers.filter(user =>
+          `${user.firstName ?? ''} ${user.lastName ?? ''} ${user.username}`.toLowerCase().includes(searchTermLower)
+        );
+        break;
+      case 'id':
+        this.filteredUsers = roleFilteredUsers.filter(user =>
+          !Number.isNaN(parsedId) && user.id === parsedId
+        );
+        break;
+      case 'username':
+        this.filteredUsers = roleFilteredUsers.filter(user =>
+          user.username.toLowerCase().includes(searchTermLower)
+        );
+        break;
+      case 'email':
+        this.filteredUsers = roleFilteredUsers.filter(user =>
+          user.email.toLowerCase().includes(searchTermLower)
+        );
+        break;
+      case 'mobile':
+        this.filteredUsers = roleFilteredUsers.filter(user =>
+          this.getUserMobile(user).toLowerCase().includes(searchTermLower)
+        );
+        break;
+      default:
+        this.filteredUsers = [...roleFilteredUsers];
+    }
+  }
+
+  private getRoleFilteredUsers(): User[] {
+    if (this.roleFilter === 'all') {
+      return [...this.users];
+    }
+
+    return this.users.filter(user =>
+      this.getRoleNames(user).includes(`ROLE_${this.roleFilter.toUpperCase()}`)
+    );
+  }
+
+  private matchesAllFields(user: User, searchTermLower: string, rawSearchTerm: string, parsedId: number): boolean {
+    const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''} ${user.username}`.toLowerCase();
+    const mobile = this.getUserMobile(user).toLowerCase();
+    const idMatch = !Number.isNaN(parsedId) && user.id === parsedId;
+
+    return (
+      idMatch ||
+      user.id.toString().includes(rawSearchTerm) ||
+      fullName.includes(searchTermLower) ||
+      user.username.toLowerCase().includes(searchTermLower) ||
+      user.email.toLowerCase().includes(searchTermLower) ||
+      mobile.includes(searchTermLower)
+    );
+  }
+
+  getUserMobile(user: User): string {
+    return user.mobile_no ?? user.mobileNo ?? '';
   }
 
   updatePlaceholder() {
@@ -119,43 +188,7 @@ export class ManageUsersComponent implements OnInit {
   }
 
   onSearch(): void {
-    const searchTermLower = this.searchTerm.toLowerCase();
-    switch (this.searchFilter) {
-      case 'All':
-        this.filteredUsers = [...this.users];
-        break;
-      case 'name':
-        this.filteredUsers = this.users.filter(user =>
-          `${user.firstName ?? ''} ${user.lastName ?? ''} ${user.username}`.toLowerCase().includes(searchTermLower)
-        );
-        break;
-      case 'id':
-        this.filteredUsers = this.users.filter(user =>
-          user.id.toString().includes(this.searchTerm)
-        );
-        break;
-      case 'username':
-        this.filteredUsers = this.users.filter(user =>
-          user.username.toLowerCase().includes(searchTermLower)
-        );
-        break;
-      case 'email':
-        this.filteredUsers = this.users.filter(user=>
-          user.email.toLowerCase().includes(searchTermLower)
-        );
-        break;
-      case 'mobile':
-        this.filteredUsers = this.users.filter(user =>
-          (user.mobile_no ?? '').toLowerCase().includes(searchTermLower)
-        );
-        break;
-      default:
-        this.filteredUsers = [...this.users];
-    }
-    if (this.filteredUsers.length === 0) {
-      alert('User not found');
-      this.filteredUsers = [...this.users];
-    }
+    this.filterUsers();
   }
 
   onView(userId: number): void {

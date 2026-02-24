@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ApiService } from 'src/app/core/services/apiservice/api.service';
+import { AuthService } from 'src/app/core/services/authservice/auth.service';
 
 @Component({
   selector: 'app-create-course-modules',
@@ -15,52 +16,121 @@ import { ApiService } from 'src/app/core/services/apiservice/api.service';
 export class CreateCourseModulesComponent {
   moduleForm: FormGroup;
   courseId: number | null = null;
+  userId: number | null = null;
+  isSaving = false;
 
   constructor(
     private fb: FormBuilder,
-    private http: HttpClient,
     private router: Router,
-    private apiService: ApiService
+    private apiService: ApiService,
+    private authService: AuthService
   ) {
     this.moduleForm = this.fb.group({
-      title: ['', Validators.required],
-      description: ['', Validators.required],
-      moduleOrder: [1, Validators.min(1)],
+      modules: this.fb.array([]),
     });
 
-    const saveData = this.apiService.getModuleData();
-    if (saveData) {
-      this.moduleForm.patchValue(saveData);
-    }
-    console.log(saveData);
-
+    const courseData = this.apiService.getCourseData();
     this.courseId = this.apiService.getCourseId();
+    this.userId = Number(courseData?.instructorId ?? this.authService.getId());
     if (!this.courseId) {
       console.error('Course ID is missing. Cannot create module.');
       this.router.navigate(['/instructor-layout/create-courses']);
+      return;
+    }
+    if (!this.userId) {
+      console.error('User ID is missing. Please login again.');
+      this.router.navigate(['/login']);
+      return;
+    }
+    if (courseData?.instructorId && Number(courseData.instructorId) !== this.userId) {
+      alert('Course owner mismatch detected. Please create a new course with the current instructor account.');
+      this.apiService.clearWorkflowData();
+      this.router.navigate(['/instructor-layout/create-courses']);
+      return;
+    }
+
+    const savedModules = this.apiService.getModulesData();
+    if (savedModules.length > 0) {
+      savedModules.forEach((module: any, index: number) => {
+        this.modules.push(
+          this.createModuleGroup({
+            title: module.title || '',
+            description: module.description || '',
+            moduleOrder: module.moduleOrder || index + 1,
+          })
+        );
+      });
+    } else {
+      this.addModule();
     }
   }
 
-  submitForm(): void {
-    if (this.moduleForm.valid && this.courseId) {
-      const moduleData = {
-        ...this.moduleForm.value,
-        courseId: this.courseId,
-      };
+  get modules(): FormArray {
+    return this.moduleForm.get('modules') as FormArray;
+  }
 
-      this.apiService.createCourseModule(moduleData).subscribe(
-        (response) => {
-          console.log('Module created:', response);
-          this.apiService.saveModuleData(response);
+  private createModuleGroup(module?: any): FormGroup {
+    return this.fb.group({
+      title: [module?.title ?? '', Validators.required],
+      description: [module?.description ?? '', Validators.required],
+      moduleOrder: [module?.moduleOrder ?? this.modules.length + 1, [Validators.required, Validators.min(1)]],
+    });
+  }
+
+  addModule(): void {
+    this.modules.push(this.createModuleGroup({ moduleOrder: this.modules.length + 1 }));
+  }
+
+  removeModule(index: number): void {
+    if (this.modules.length === 1) return;
+    this.modules.removeAt(index);
+    this.modules.controls.forEach((control, idx) => {
+      control.get('moduleOrder')?.setValue(idx + 1);
+    });
+  }
+
+  submitForm(): void {
+    if (this.moduleForm.valid && this.courseId && this.userId) {
+      const courseData = this.apiService.getCourseData();
+      if (courseData?.instructorId && Number(courseData.instructorId) !== this.userId) {
+        alert('You are not the owner of this course. Please create modules from the same instructor account.');
+        return;
+      }
+
+      const modulePayloads = this.modules.controls.map((control) => ({
+        title: control.get('title')?.value,
+        moduleName: control.get('title')?.value,
+        description: control.get('description')?.value,
+        moduleOrder: Number(control.get('moduleOrder')?.value),
+        order: Number(control.get('moduleOrder')?.value),
+        courseId: this.courseId,
+        course_id: this.courseId,
+      }));
+
+      this.isSaving = true;
+      const requests = modulePayloads.map((payload) => this.apiService.createCourseModule(payload, this.userId!));
+
+      forkJoin(requests).subscribe({
+        next: (responses) => {
+          const sortedModules = [...responses].sort((a: any, b: any) => (a.moduleOrder || 0) - (b.moduleOrder || 0));
+          this.apiService.saveModulesData(sortedModules);
           this.router.navigate(['/instructor-layout/create-course-lesson']);
         },
-        (error) => {
-          console.error('Error creating module:', error);
-          alert('Failed to create module. Please try again.');
-        }
-      );
+        error: (error) => {
+          console.error('Error creating modules:', error);
+          if (error?.status === 403) {
+            alert('You are not authorized to add modules to this course. Please create the course with the same instructor account and try again.');
+            return;
+          }
+          alert('Failed to create one or more modules. Please try again.');
+        },
+        complete: () => {
+          this.isSaving = false;
+        },
+      });
     } else {
-      alert('Please fill in all required fields and ensure course is created.');
+      this.moduleForm.markAllAsTouched();
+      alert('Please fill all module fields correctly.');
     }
   }
 

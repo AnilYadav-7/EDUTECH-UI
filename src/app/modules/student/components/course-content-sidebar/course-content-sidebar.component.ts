@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -7,24 +7,33 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [FormsModule, CommonModule],
   templateUrl: './course-content-sidebar.component.html',
-  styleUrl: './course-content-sidebar.component.scss'
+  styleUrl: './course-content-sidebar.component.scss',
 })
-export class CourseContentSidebarComponent {
+export class CourseContentSidebarComponent implements OnChanges {
   @Input() course: any;
   @Output() lessonSelected = new EventEmitter<any>();
 
-  isNavOpen = false;
+  isNavOpen = true;
   isLessonsVisible: { [key: number]: boolean } = {};
 
-  toggleNav() {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['course']) return;
+    const firstModule = this.course?.modules?.[0];
+    if (firstModule) {
+      const firstModuleKey = Number(firstModule.id || firstModule.moduleOrder || 1);
+      this.isLessonsVisible[firstModuleKey] = true;
+    }
+  }
+
+  toggleNav(): void {
     this.isNavOpen = !this.isNavOpen;
   }
 
-  toggleLessons(moduleId: number) {
+  toggleLessons(moduleId: number): void {
     this.isLessonsVisible[moduleId] = !this.isLessonsVisible[moduleId];
   }
 
-  selectLesson(lesson: any) {
+  selectLesson(lesson: any): void {
     this.lessonSelected.emit(lesson);
   }
 }

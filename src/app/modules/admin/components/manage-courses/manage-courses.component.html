@@ -1,39 +1,63 @@
 <div class="course-container">
-      
-    <div class="mt-4 search-bar">
-      <div class="form-group d-flex align-items-center">
-        <input
-          type="text"
-          class="form-control"
-          placeholder="Search by Course ID or Name"
-          [(ngModel)]="searchTerm"
-        />
-        <button class="btn btn-primary ml-2" (click)="onSearch()">Search</button>
+  <div class="header-row">
+    <h2>Manage Courses</h2>
+    <div class="search-bar">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search by Course ID or Name"
+        [(ngModel)]="searchTerm"
+      />
+      <button class="btn btn-primary ml-2" (click)="onSearch()">Search</button>
+    </div>
+  </div>
+
+  <div class="status-tabs mb-3">
+    <button class="status-tab" [class.active]="selectedStatus === 'PENDING'" (click)="setStatusFilter('PENDING')">
+      Pending ({{ getCount('PENDING') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'APPROVED'" (click)="setStatusFilter('APPROVED')">
+      Approved/Published ({{ getCount('APPROVED') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'REJECTED'" (click)="setStatusFilter('REJECTED')">
+      Rejected ({{ getCount('REJECTED') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'ALL'" (click)="setStatusFilter('ALL')">
+      All ({{ getCount('ALL') }})
+    </button>
+  </div>
+
+  <div *ngIf="infoMessage" class="alert alert-success">{{ infoMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+  <div *ngIf="loading" class="alert alert-light">Loading courses...</div>
+
+  <div class="cards-grid" *ngIf="!loading && filteredCourses.length > 0; else noAdminCourses">
+    <div class="course-card" *ngFor="let course of filteredCourses">
+      <img class="course-thumb" [src]="getThumbnail(course)" [alt]="course.name" (click)="onView(course.id)" />
+      <div class="card-body">
+        <div class="title-row">
+          <h5>{{ course.name }}</h5>
+          <span class="status-badge" [ngClass]="statusClass(course.status)">{{ course.status || 'N/A' }}</span>
+        </div>
+        <p class="course-desc">{{ course.shortDescription || course.description }}</p>
+        <p class="meta"><strong>Instructor:</strong> {{ getInstructor(course) }}</p>
+        <div class="meta-row">
+          <span>{{ course.level || 'BEGINNER' }}</span>
+          <span>{{ course.durationHours || 0 }}h</span>
+          <span>{{ course.isFree ? 'FREE' : ('Rs ' + (course.price || 0)) }}</span>
+        </div>
+        <div class="actions mt-3">
+          <button class="btn btn-secondary btn-sm" (click)="onView(course.id)">View Modules/Lessons</button>
+          <button class="btn btn-success btn-sm" *ngIf="canApproveOrReject(course.status)" (click)="onApprove(course)">Approve</button>
+          <button class="btn btn-danger btn-sm" *ngIf="canApproveOrReject(course.status)" (click)="onReject(course)">Reject</button>
+          <button class="btn btn-primary btn-sm" *ngIf="canPublish(course.status)" (click)="onPublish(course)">Publish</button>
+        </div>
       </div>
     </div>
-  
-    <table class="table table-striped mt-4">
-      <thead class="thead-dark">
-        <tr>
-          <th>Course ID</th>
-          <th>Course Name</th>
-          <th>Instructor</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let course of filteredCourses">
-          <td>{{ course.id }}</td>
-          <td>{{ course.name }}</td>
-          <td>{{ course.instructor }}</td>
-          <td>
-            <button class="btn btn-secondary btn-sm" (click)="onView(course.id)">View</button>
-            <button class="btn btn-success btn-sm" (click)="onUpdate(course.id)">Update</button>
-            <button class="btn btn-danger btn-sm" (click)="onDelete(course.id)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  
   </div>
+
+  <ng-template #noAdminCourses>
+    <div class="empty-state">No courses found.</div>
+  </ng-template>
+</div>
   

@@ -1,26 +1,108 @@
-<div class="container d-flex justify-content-center align-items-center flex-column mt-lg-4 mb-lg-4">
-    <h2 class="fs-2">Create Courses</h2>
-    <form class="w-75" [formGroup]="courseForm" (ngSubmit)="submitForm()">
-      <div class="mb-3">
-        <label for="courseName" class="form-label">Course Name</label>
-        <input type="text" class="form-control" id="courseName" placeholder="Enter Course Name" formControlName="name" required>
+<section class="create-course-shell">
+  <div class="course-form-card">
+    <header class="card-header">
+      <h2>Create New Course</h2>
+      <p>Configure core metadata before adding modules and lessons.</p>
+    </header>
+
+    <p class="message error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="message success" *ngIf="successMessage">{{ successMessage }}</p>
+
+    <form [formGroup]="courseForm" (ngSubmit)="submitForm()">
+      <div class="form-group">
+        <label for="name">Course Name</label>
+        <input id="name" type="text" formControlName="name" placeholder="Complete Java Masterclass" />
       </div>
-      <div class="mb-3">
-        <label for="description" class="form-label">Course Description</label>
-        <textarea type="description" class="form-control" id="description" placeholder="Enter Course Description" formControlName="description" required></textarea>
+
+      <div class="form-group">
+        <label for="shortDescription">Short Description</label>
+        <input id="shortDescription" type="text" formControlName="shortDescription" placeholder="Learn Java from scratch" />
       </div>
-      <div class="mb-3">
-          <label for="isFree" class="form-label">Free Course?</label>
-          <input type="checkbox" id = "isFree" formControlName = "isFree">
+
+      <div class="form-group">
+        <label for="description">Full Description</label>
+        <textarea id="description" rows="4" formControlName="description" placeholder="Write complete course details..."></textarea>
       </div>
-      <div class="mb-3">
-          <label for="price" class="form-label">Price</label>
-          <input type="number" class="form-control" id="price" formControlName="price">
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="level">Level</label>
+          <select id="level" formControlName="level">
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE">Intermediate</option>
+            <option value="ADVANCED">Advanced</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="durationHours">Duration (hours)</label>
+          <input id="durationHours" type="number" min="0.1" step="0.1" formControlName="durationHours" />
+        </div>
       </div>
-  
-      <div class="d-flex justify-content-between align-items-center">
-        <button type="button" class="btn btn-secondary btn-lg" (click)="goBack()">Back</button>
-        <button type="submit" class="btn btn-lg btn-primary" [disabled]="!courseForm.valid">Save and Next</button>
+
+      <div class="pricing-block">
+        <label>Pricing</label>
+        <div class="pricing-options">
+          <label class="radio-option">
+            <input type="radio" value="FREE" formControlName="pricingType" />
+            Free Course
+          </label>
+          <label class="radio-option">
+            <input type="radio" value="PAID" formControlName="pricingType" />
+            Paid Course
+          </label>
+          <input
+            *ngIf="!isFreeCourse"
+            type="number"
+            min="0"
+            step="0.01"
+            formControlName="price"
+            placeholder="Price"
+            class="price-input"
+          />
+        </div>
       </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label for="thumbnailUrl">Thumbnail URL</label>
+          <input id="thumbnailUrl" type="text" formControlName="thumbnailUrl" placeholder="https://example.com/thumbnail.jpg" />
+        </div>
+
+        <div class="form-group">
+          <label for="launchDate">Launch Date</label>
+          <input id="launchDate" type="datetime-local" formControlName="launchDate" />
+        </div>
+      </div>
+
+      <div class="dynamic-list-block">
+        <label>What You'll Learn</label>
+        <div formArrayName="whatYouLearn" class="dynamic-list">
+          <div class="line-item" *ngFor="let item of whatYouLearnControls.controls; let i = index">
+            <input [formControlName]="i" type="text" placeholder="Add a learning outcome" />
+            <button type="button" class="icon-btn add" (click)="addLearningPoint()" [disabled]="i !== whatYouLearnControls.length - 1">+</button>
+            <button type="button" class="icon-btn remove" (click)="removeLearningPoint(i)" [disabled]="whatYouLearnControls.length === 1">-</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="dynamic-list-block">
+        <label>Requirements</label>
+        <div formArrayName="requirements" class="dynamic-list">
+          <div class="line-item" *ngFor="let item of requirementsControls.controls; let i = index">
+            <input [formControlName]="i" type="text" placeholder="Add a requirement" />
+            <button type="button" class="icon-btn add" (click)="addRequirement()" [disabled]="i !== requirementsControls.length - 1">+</button>
+            <button type="button" class="icon-btn remove" (click)="removeRequirement(i)" [disabled]="requirementsControls.length === 1">-</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="actions">
+        <button type="button" class="btn cancel" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn create" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creating...' : 'Create Course' }}
+        </button>
+      </footer>
     </form>
   </div>
+</section>

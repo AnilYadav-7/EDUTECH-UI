@@ -3,18 +3,33 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { ActivatedRoute, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { UserService } from 'src/app/core/services/userservice/user.service';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, MatSnackBarModule],
+  imports: [
+    ReactiveFormsModule,
+    CommonModule,
+    MatSnackBarModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+  ],
   templateUrl: './reset-password.component.html',
   styleUrls: ['./reset-password.component.scss'],
 })
 export class ResetPasswordComponent implements OnInit {
   resetPasswordForm: FormGroup;
   token: string | null = null;
+  hideNewPassword = true;
+  hideConfirmPassword = true;
+  isSubmitting = false;
 
   constructor(
     private fb: FormBuilder,
@@ -26,7 +41,14 @@ export class ResetPasswordComponent implements OnInit {
     // Initialize the form
     this.resetPasswordForm = this.fb.group(
       {
-        newPassword: ['', [Validators.required, Validators.minLength(6)]],
+        newPassword: [
+          '',
+          [
+            Validators.required,
+            Validators.minLength(8),
+            Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).*$/),
+          ],
+        ],
         confirmPassword: ['', [Validators.required]],
       },
       { validators: this.passwordMatchValidator }
@@ -51,21 +73,55 @@ export class ResetPasswordComponent implements OnInit {
 
   // Handle form submission
   onSubmit(): void {
-    if (this.resetPasswordForm.valid && this.token) {
-      const { newPassword } = this.resetPasswordForm.value;
-
-      this.userService.resetPassword(this.token, newPassword).subscribe({
-        next: () => {
-          this.snackBar.open('Password has been reset successfully.', 'Close', { duration: 3000 });
-          this.router.navigate(['/login']);
-        },
-        error: (error) => {
-          console.error('Error resetting password:', error);
-          this.snackBar.open('Failed to reset password. Please try again.', 'Close', { duration: 3000 });
-        },
-      });
-    } else if (!this.token) {
+    if (!this.token) {
       this.snackBar.open('Invalid token. Password reset failed.', 'Close', { duration: 3000 });
+      return;
     }
+
+    if (this.resetPasswordForm.invalid) {
+      this.resetPasswordForm.markAllAsTouched();
+      return;
+    }
+
+    const { newPassword } = this.resetPasswordForm.value;
+    this.isSubmitting = true;
+
+    this.userService.resetPassword(this.token, newPassword).subscribe({
+      next: (response) => {
+        this.isSubmitting = false;
+        this.snackBar.open(response?.message || 'Password has been reset successfully.', 'Close', {
+          duration: 3000,
+        });
+        this.router.navigate(['/login']);
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        const message = error?.error?.message || 'Failed to reset password. Please try again.';
+        this.snackBar.open(message, 'Close', { duration: 3200 });
+      },
+    });
+  }
+
+  toggleNewPasswordVisibility(): void {
+    this.hideNewPassword = !this.hideNewPassword;
+  }
+
+  toggleConfirmPasswordVisibility(): void {
+    this.hideConfirmPassword = !this.hideConfirmPassword;
+  }
+
+  passwordLengthError(): boolean {
+    const control = this.resetPasswordForm.get('newPassword');
+    return !!control && control.touched && control.hasError('minlength');
+  }
+
+  passwordPatternError(): boolean {
+    const control = this.resetPasswordForm.get('newPassword');
+    return !!control && control.touched && control.hasError('pattern');
+  }
+
+  mismatchError(): boolean {
+    const confirmControl = this.resetPasswordForm.get('confirmPassword');
+    return !!confirmControl && confirmControl.touched && this.resetPasswordForm.hasError('mismatch');
   }
 }

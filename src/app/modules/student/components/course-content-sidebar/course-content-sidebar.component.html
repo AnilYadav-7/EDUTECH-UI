@@ -9,19 +9,23 @@
   <hr />
 
   <div class="module-sections" *ngFor="let module of course?.modules">
-    <div class="module-section-title-bar" (click)="toggleLessons(module.id)">
-      <div class="module-section-name">Section {{module.id}}: {{module.moduleName}}</div>
-      <div class="module-duration">0/{{module.lessons?.length || 0}} | {{module.duration || 0}} min</div>
-      <button class="dropdown-btn">{{ !isLessonsVisible[module.id] ? "▶" : "▼" }}</button>
+    <div class="module-section-title-bar" (click)="toggleLessons(module.id || module.moduleOrder)">
+      <div class="module-section-name">
+        Section {{ module.moduleOrder || module.id }}: {{ module.moduleName || module.title }}
+      </div>
+      <div class="module-duration">0/{{ module.lessons?.length || 0 }} | {{ module.duration || 0 }} min</div>
+      <button class="dropdown-btn">
+        {{ !isLessonsVisible[module.id || module.moduleOrder] ? ">" : "v" }}
+      </button>
     </div>
 
-    <div class="lessons-container" *ngIf="isLessonsVisible[module.id]">
+    <div class="lessons-container" *ngIf="isLessonsVisible[module.id || module.moduleOrder]">
       <div class="lessons" *ngFor="let lesson of module.lessons" (click)="selectLesson(lesson)">
         <div class="lessons-topics">
           <label>
-            <input type="checkbox" class="lesson-checkbox" /> {{lesson.title}}
+            <input type="checkbox" class="lesson-checkbox" /> {{ lesson.title }}
           </label>
-          <div class="lesson-duration">{{lesson.duration || 5}} mins</div>
+          <div class="lesson-duration">{{ lesson.duration || 5 }} mins</div>
         </div>
       </div>
     </div>

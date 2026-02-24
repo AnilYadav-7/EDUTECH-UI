@@ -21,11 +21,26 @@ p {
 .security-form {
     display: flex;
     flex-direction: column;
+    gap: 14px;
+}
+
+.card-block {
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+    padding: 14px;
+    background: #fcfdff;
+}
+
+.card-block h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    color: #1f2f46;
 }
 
 label {
     font-weight: bold;
     margin-top: 10px;
+    display: block;
 }
 
 input,
@@ -34,6 +49,7 @@ select {
     border: 1px solid #ccc;
     border-radius: 4px;
     margin-top: 5px;
+    width: 100%;
 }
 
 button {
@@ -47,13 +63,44 @@ button {
     height: 32px;
 }
 
+.secondary {
+    background: #0e5fbe;
+}
+
 .btn {
     margin-top: 15px;
-    padding: 10px;
+    padding: 6px 0 2px;
     border: none;
     cursor: default;
 }
 
+.otp-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.otp-actions button:first-child {
+    width: 126px;
+}
+
 button:hover {
     background: #ffa500;
+}
+
+.secondary:hover {
+    background: #0b4f9f;
+}
+
+.hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #6d7a8a;
+    font-weight: 500;
+}
+
+.success {
+    margin: 6px 0 0;
+    color: #1d7a46;
+    text-align: left;
 }

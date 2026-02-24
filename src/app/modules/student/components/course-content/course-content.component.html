@@ -3,13 +3,21 @@
   <div class="video-section">
     <div class="video-player">
       <iframe
-        *ngIf="embedUrl"
+        *ngIf="embedUrl; else nonVideoContent"
         [src]="embedUrl | safeUrl"
         frameborder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowfullscreen
         class="video-iframe">
       </iframe>
+      <ng-template #nonVideoContent>
+        <div class="h-100 d-flex align-items-center justify-content-center bg-light text-dark p-4">
+          <div class="text-center">
+            <h4 class="mb-2">{{ currentLesson?.type || 'LESSON' }}</h4>
+            <p class="mb-0">This lesson does not contain a video.</p>
+          </div>
+        </div>
+      </ng-template>
     </div>
 
     <div class="video-info">
@@ -49,7 +57,7 @@
     <div class="tab-content">
       <div *ngIf="activeTab === 'overview'" class="overview-content">
         <h3>About this lesson</h3>
-        <p>{{ currentLesson?.description || 'No description available' }}</p>
+        <p>{{ currentLesson?.description || currentLesson?.content || 'No description available' }}</p>
       </div>
       <div *ngIf="activeTab === 'notes'" class="notes-content">
         <p>Your notes will appear here</p>

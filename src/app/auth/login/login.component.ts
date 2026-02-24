@@ -44,7 +44,7 @@ export class LoginComponent {
     private navigationService: NavigationService
   ) {
     this.loginForm = this.fb.group({
-      username: ['', [Validators.required, Validators.minLength(3)]],
+      identifier: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(8)]],
     });
   }
@@ -59,12 +59,13 @@ export class LoginComponent {
       return;
     }
 
-    const username = this.loginForm.get('username')?.value?.trim() ?? '';
+    const identifier = this.loginForm.get('identifier')?.value?.trim() ?? '';
     const password = this.loginForm.get('password')?.value ?? '';
+    const credentials = this.buildLoginPayload(identifier, password);
     this.isSubmitting = true;
 
     this.authService
-      .login({ username, password })
+      .login(credentials)
       .pipe(finalize(() => (this.isSubmitting = false)))
       .subscribe({
         next: (response) => {
@@ -82,6 +83,25 @@ export class LoginComponent {
         },
         error: (error: HttpErrorResponse) => this.handleLoginError(error),
       });
+  }
+
+  private buildLoginPayload(identifier: string, password: string): {
+    username?: string;
+    email?: string;
+    mobileNo?: string;
+    password: string;
+  } {
+    const value = identifier.trim();
+
+    if (/^\d{10}$/.test(value)) {
+      return { mobileNo: value, password };
+    }
+
+    if (value.includes('@')) {
+      return { email: value, password };
+    }
+
+    return { username: value, password };
   }
 
   private handleLoginError(error: HttpErrorResponse): void {

@@ -1,26 +1,80 @@
 <div class="container d-flex justify-content-center align-items-center flex-column mt-lg-4 mb-lg-4">
-    <h2 class="fs-2">Create Lesson</h2>
-    <form class="w-75" [formGroup]="lessonForm" (ngSubmit)="submitForm()">
-      <div class="mb-3">
-        <label for="lessonTitle" class="form-label">Lesson Title</label>
-        <input type="text" class="form-control" id="lessonTitle" placeholder="Enter Lesson Title" formControlName="title" required>
-      </div>
-      <div class="mb-3">
-        <label for="lessonContent" class="form-label">Lesson Content</label>
-        <textarea class="form-control" id="lessonContent" placeholder="Enter Lesson Content" formControlName="content" required></textarea>
-      </div>
-      <div class="mb-3">
-        <label for="videoUrl" class="form-label">Video URL</label>
-        <input type="text" class="form-control" id="videoUrl" placeholder="Enter Video URL" formControlName="videoUrl">
-      </div>
-      <div class="mb-3">
-        <label for="lessonOrder" class="form-label">Lesson Order</label>
-        <input type="number" class="form-control" id="lessonOrder" formControlName="lessonOrder">
-      </div>
-  
-      <div class="d-flex justify-content-between align-items-center">
-        <button type="button" class="btn btn-secondary btn-lg" (click)="onPrevious()">Back</button>
-        <button type="submit" class="btn btn-lg btn-primary" [disabled]="!lessonForm.valid">Save</button>
-      </div>
-    </form>
+  <h2 class="fs-2">Create Lessons</h2>
+  <div class="w-75 mb-3" *ngIf="loadingModules">
+    <div class="alert alert-light mb-0">Loading modules...</div>
   </div>
+  <div class="w-75 mb-3" *ngIf="!loadingModules && noModulesFound">
+    <div class="alert alert-warning mb-0 d-flex justify-content-between align-items-center gap-2">
+      <span>No modules found for this course. Create module first, then add lessons.</span>
+      <button type="button" class="btn btn-sm btn-primary" (click)="goToCreateModule()">Create Module First</button>
+    </div>
+  </div>
+  <form class="w-75" [formGroup]="lessonForm" (ngSubmit)="submitForm()">
+    <div class="mb-3">
+      <label for="moduleId" class="form-label">Select Module</label>
+      <select id="moduleId" class="form-select" formControlName="moduleId" [disabled]="noModulesFound">
+        <option *ngFor="let module of availableModules" [value]="module.id">
+          {{ module.moduleOrder }}. {{ module.title }}
+        </option>
+        <option *ngIf="availableModules.length === 0 && moduleId" [value]="moduleId">Current Module</option>
+      </select>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="m-0">Lessons</h5>
+      <button type="button" class="btn btn-outline-primary" (click)="addLesson()" [disabled]="noModulesFound">+ Add Lesson</button>
+    </div>
+
+    <div formArrayName="lessons">
+      <div class="lesson-card mb-3 p-3 border rounded" *ngFor="let lessonGroup of lessons.controls; let i = index" [formGroupName]="i">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="m-0">Lesson {{ i + 1 }}</h6>
+          <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeLesson(i)" [disabled]="lessons.length === 1">
+            - Remove
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Lesson Title</label>
+          <input type="text" class="form-control" placeholder="Enter Lesson Title" formControlName="title">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Lesson Type</label>
+          <select class="form-select" formControlName="type">
+            <option value="VIDEO">Video</option>
+            <option value="PROBLEM">Problem</option>
+            <option value="NOTES">Notes</option>
+          </select>
+        </div>
+
+        <div class="mb-3" *ngIf="isVideoLesson(i)">
+          <label class="form-label">YouTube URL</label>
+          <input type="text" class="form-control" placeholder="Paste YouTube link" formControlName="videoUrl">
+        </div>
+
+        <div class="mb-3" *ngIf="isVideoLesson(i) && embedPreviewUrl(i)">
+          <label class="form-label">Preview</label>
+          <div class="ratio ratio-16x9 border rounded overflow-hidden">
+            <iframe [src]="embedPreviewUrl(i) | safeUrl" frameborder="0" allowfullscreen></iframe>
+          </div>
+        </div>
+
+        <div class="mb-3" *ngIf="!isVideoLesson(i)">
+          <label class="form-label">{{ lessonGroup.get('type')?.value === 'PROBLEM' ? 'Problem Statement' : 'Notes Content' }}</label>
+          <textarea class="form-control" rows="5" placeholder="Enter lesson content" formControlName="content"></textarea>
+        </div>
+
+        <div class="mb-1">
+          <label class="form-label">Lesson Order</label>
+          <input type="number" class="form-control" formControlName="lessonOrder">
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <button type="button" class="btn btn-secondary btn-lg" (click)="onPrevious()">Back</button>
+      <button type="submit" class="btn btn-lg btn-primary" [disabled]="isSaving || noModulesFound">{{ isSaving ? 'Saving...' : 'Save Lessons' }}</button>
+    </div>
+  </form>
+</div>

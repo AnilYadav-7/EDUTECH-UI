@@ -20,6 +20,7 @@
           class="form-control w-200"
           [placeholder]="searchPlaceholder"
           [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch()"
         />
         <button class="btn btn-primary ml-2" (click)="onSearch()">Search</button>
         <button class="btn btn-outline ml-2" (click)="fetchUsers()">Refresh</button>
@@ -43,7 +44,7 @@
           <td>{{ user.id }}</td>
           <td>{{ user.username }}</td>
           <td>{{ user.email }}</td>
-          <td>{{ user.mobile_no || '-' }}</td>
+          <td>{{ getUserMobile(user) || '-' }}</td>
           <td>
             <button class="btn btn-secondary btn-sm" (click)="onView(user.id)">View</button>
             <button class="btn btn-danger btn-sm" [disabled]="deletingUserId === user.id" (click)="onDelete(user.id)">
@@ -70,7 +71,7 @@
         <p><strong>Username:</strong> {{ selectedUser.username }}</p>
         <p><strong>Email:</strong> {{ selectedUser.email }}</p>
         <p><strong>Name:</strong> {{ (selectedUser.firstName || '-') + ' ' + (selectedUser.lastName || '') }}</p>
-        <p><strong>Mobile:</strong> {{ selectedUser.mobile_no || '-' }}</p>
+        <p><strong>Mobile:</strong> {{ getUserMobile(selectedUser) || '-' }}</p>
         <p><strong>Roles:</strong> {{ getRoleNames(selectedUser).join(', ') || '-' }}</p>
       </div>
     </div>

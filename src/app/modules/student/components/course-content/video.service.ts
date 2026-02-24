@@ -47,12 +47,28 @@ export class VideoService {
   }
 
   extractYouTubeId(url: string): string {
-    const match = url.match(/[?&]v=([^&#]*)|youtu\.be\/([^&#]*)/);
-    return match && (match[1] || match[2]) ? (match[1] || match[2]) : '';
+    if (!url) return '';
+
+    const normalized = url.trim();
+    const patterns = [
+      /[?&]v=([^&#]{11})/,
+      /youtu\.be\/([^?&#]{11})/,
+      /youtube\.com\/embed\/([^?&#]{11})/,
+      /youtube\.com\/shorts\/([^?&#]{11})/,
+    ];
+
+    for (const pattern of patterns) {
+      const match = normalized.match(pattern);
+      if (match?.[1]) {
+        return match[1];
+      }
+    }
+
+    return '';
   }
 
   getEmbedUrl(videoUrl: string): string {
     const videoId = this.extractYouTubeId(videoUrl);
-    return `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+    return videoId ? `https://www.youtube.com/embed/${videoId}?enablejsapi=1` : '';
   }
 }

@@ -23,6 +23,7 @@ export class AdminDashboardComponent implements OnInit {
   totalInstructors = 0;
   totalAdmins = 0;
   isLoadingCounts = false;
+  countsErrorMessage = '';
   totalMinutes = 0;
   avgMinutesPerLearner = 0;
   activeLearnersPercent = 0;
@@ -48,6 +49,10 @@ export class AdminDashboardComponent implements OnInit {
     this.fetchDashboardCounts();
   }
 
+  refreshCounts(): void {
+    this.fetchDashboardCounts();
+  }
+
   private loadCurrentUser(): void {
     const userId = this.authService.getId();
     if (!userId) {
@@ -67,14 +72,24 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   private fetchDashboardCounts(): void {
+    this.countsErrorMessage = '';
     this.isLoadingCounts = true;
     this.userService.getUserCounts().subscribe({
       next: (response: any) => {
         this.isLoadingCounts = false;
-        const counts = response?.data ?? {};
-        this.totalStudents = Number(counts.students ?? 0);
-        this.totalInstructors = Number(counts.instructors ?? 0);
-        this.totalAdmins = Number(counts.admins ?? 0);
+        const isWrappedResponse = response && typeof response === 'object' && 'success' in response;
+        const success = isWrappedResponse ? !!response.success : true;
+        const counts = response?.data ?? response ?? {};
+
+        if (!success) {
+          this.countsErrorMessage = response?.message || 'Failed to load user statistics.';
+          this.resetCounts();
+          return;
+        }
+
+        this.totalStudents = this.toNumber(counts.students);
+        this.totalInstructors = this.toNumber(counts.instructors);
+        this.totalAdmins = this.toNumber(counts.admins);
         this.totalUsers = this.totalStudents + this.totalInstructors + this.totalAdmins;
         this.totalMinutes = this.totalUsers * 372;
         this.avgMinutesPerLearner = this.totalUsers > 0 ? Math.round(this.totalMinutes / this.totalUsers) : 0;
@@ -85,8 +100,29 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: (error) => {
         this.isLoadingCounts = false;
+        this.countsErrorMessage =
+          error?.error?.message || error?.message || 'Unable to fetch user statistics.';
+        this.resetCounts();
         console.error('Failed to fetch dashboard counts:', error);
       },
     });
+  }
+
+  private toNumber(value: unknown): number {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
+
+  private resetCounts(): void {
+    this.totalUsers = 0;
+    this.totalStudents = 0;
+    this.totalInstructors = 0;
+    this.totalAdmins = 0;
+    this.totalMinutes = 0;
+    this.avgMinutesPerLearner = 0;
+    this.activeLearnersPercent = 0;
+    this.activeLearners = 0;
+    this.completionRate = 0;
+    this.weeklyGrowthPercent = 0;
   }
 }

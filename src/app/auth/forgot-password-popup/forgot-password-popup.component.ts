@@ -30,22 +30,10 @@ import { UserService } from 'src/app/core/services/userservice/user.service';
 })
 export class ForgotPasswordPopupComponent {
   @Output() close = new EventEmitter<void>();
-  step: 1 | 2 | 3 = 1;
-  isSendingOtp = false;
-  isVerifyingOtp = false;
-  isResettingPassword = false;
+  isSubmitting = false;
 
   emailForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-  });
-
-  otpForm = this.fb.group({
-    otp: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-  });
-
-  passwordForm = this.fb.group({
-    newPassword: ['', [Validators.required, Validators.minLength(8)]],
-    confirmPassword: ['', [Validators.required]],
   });
 
   constructor(
@@ -60,80 +48,30 @@ export class ForgotPasswordPopupComponent {
     return this.emailForm.get('email')?.value?.trim() || '';
   }
 
-  sendOtp(): void {
+  requestResetLink(): void {
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
       return;
     }
 
-    this.isSendingOtp = true;
-    this.userService.sendForgotPasswordOtp(this.emailValue).subscribe({
-      next: () => {
-        this.isSendingOtp = false;
-        this.step = 2;
-        this.snackBar.open('OTP sent to your email.', 'Close', { duration: 3000 });
-      },
-      error: () => {
-        this.isSendingOtp = false;
-        this.snackBar.open('Failed to send OTP. Please try again.', 'Close', { duration: 3000 });
-      },
-    });
-  }
-
-  verifyOtp(): void {
-    if (this.otpForm.invalid) {
-      this.otpForm.markAllAsTouched();
-      return;
-    }
-
-    this.isVerifyingOtp = true;
-    const otp = this.otpForm.get('otp')?.value || '';
-    this.userService.verifyForgotPasswordOtp(this.emailValue, otp).subscribe({
-      next: () => {
-        this.isVerifyingOtp = false;
-        this.step = 3;
-        this.snackBar.open('OTP verified successfully.', 'Close', { duration: 3000 });
-      },
-      error: () => {
-        this.isVerifyingOtp = false;
-        this.snackBar.open('Invalid or expired OTP.', 'Close', { duration: 3000 });
-      },
-    });
-  }
-
-  resetPassword(): void {
-    if (this.passwordForm.invalid) {
-      this.passwordForm.markAllAsTouched();
-      return;
-    }
-
-    const newPassword = this.passwordForm.get('newPassword')?.value || '';
-    const confirmPassword = this.passwordForm.get('confirmPassword')?.value || '';
-    if (newPassword !== confirmPassword) {
-      this.snackBar.open('New password and confirm password must match.', 'Close', {
-        duration: 3000,
-      });
-      return;
-    }
-
-    this.isResettingPassword = true;
-    this.userService.resetForgotPassword(this.emailValue, newPassword).subscribe({
-      next: () => {
-        this.isResettingPassword = false;
-        this.snackBar.open('Password reset successful. Please log in.', 'Close', { duration: 3000 });
-        this.closePopup(true);
-      },
-      error: () => {
-        this.isResettingPassword = false;
-        this.snackBar.open('Failed to reset password. Please try again.', 'Close', {
-          duration: 3000,
+    this.isSubmitting = true;
+    this.userService.requestPasswordReset(this.emailValue).subscribe({
+      next: (response) => {
+        this.isSubmitting = false;
+        this.snackBar.open(response?.message || 'Password reset link sent to your email.', 'Close', {
+          duration: 3200,
         });
+        this.router.navigate(['/login']);
+      },
+      error: (error) => {
+        this.isSubmitting = false;
+        const message =
+          error?.error?.message ||
+          error?.message ||
+          'Error sending password reset link. Please try again.';
+        this.snackBar.open(message, 'Close', { duration: 3400 });
       },
     });
-  }
-
-  moveToStep(step: 1 | 2): void {
-    this.step = step;
   }
 
   closePopup(redirectToLogin = false) {

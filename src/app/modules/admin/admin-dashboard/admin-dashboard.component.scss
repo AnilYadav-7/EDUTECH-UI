@@ -18,6 +18,36 @@
   font-size: 1.1rem;
 }
 
+.counts-status {
+  margin-top: 0.45rem;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  color: #334155;
+  font-size: 0.9rem;
+}
+
+.counts-status .error {
+  color: #b91c1c;
+}
+
+.retry-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f3f79;
+  border-radius: 0.45rem;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.retry-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(185px, 1fr));

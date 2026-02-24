@@ -10,13 +10,13 @@
     <div>
       <ul class="profile-options">
         <li (click)="selectOption('profile')" [class.active]="selectedOption === 'profile'">
-          <a routerLink="/admin-layout/account-settings/profile" routerLinkActive="active">Profile</a>
+          <a [routerLink]="accountRoute('profile')" routerLinkActive="active">Profile</a>
         </li>
         <li (click)="selectOption('photo')" [class.active]="selectedOption === 'photo'">
-          <a routerLink="/admin-layout/account-settings/photo" routerLinkActive="active">Photo</a>
+          <a [routerLink]="accountRoute('photo')" routerLinkActive="active">Photo</a>
         </li>
         <li (click)="selectOption('account-security')" [class.active]="selectedOption === 'account-security'">
-          <a routerLink="/admin-layout/account-settings/account-security">Account Security</a>
+          <a [routerLink]="accountRoute('account-security')">Account Security</a>
         </li>
         <!-- <li (click)="selectOption('subscriptions')" [class.active]="selectedOption === 'subscriptions'">
           Subscriptions
@@ -25,7 +25,7 @@
           Payment methods
         </li> -->
         <li (click)="selectOption('privacy')" [class.active]="selectedOption === 'privacy'">
-          <a routerLink="/admin-layout/account-settings/privacy">Privacy</a>
+          <a [routerLink]="accountRoute('privacy')">Privacy</a>
         </li>
         <!-- <li (click)="selectOption('notifications')" [class.active]="selectedOption === 'notifications'">
           Notifications
@@ -34,7 +34,7 @@
           API clients
         </li> -->
         <li (click)="selectOption('close-account')" [class.active]="selectedOption === 'close-account'">
-          <a routerLink="/admin-layout/account-settings/close-account">Close account</a>
+          <a [routerLink]="accountRoute('close-account')">Close account</a>
 
         </li>
       </ul>

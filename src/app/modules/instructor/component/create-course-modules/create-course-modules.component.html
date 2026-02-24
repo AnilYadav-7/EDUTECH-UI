@@ -1,22 +1,55 @@
-<div class="container d-flex justify-content-center align-items-center flex-column mt-lg-4 mb-lg-4">
-    <h2 class="fs-2">Create Course Module</h2>
-    <form class="w-75" [formGroup]="moduleForm" (ngSubmit)="submitForm()">
-      <div class="mb-3">
-        <label for="moduleTitle" class="form-label">Module Title</label>
-        <input type="text" class="form-control" id="moduleTitle" placeholder="Enter Module Title" formControlName="title" required>
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-10">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="fs-2 mb-0">Create Course Modules</h2>
+            <button type="button" class="btn btn-outline-primary" (click)="addModule()">+ Add Module</button>
+          </div>
+
+          <form [formGroup]="moduleForm" (ngSubmit)="submitForm()">
+            <div formArrayName="modules">
+              <div
+                class="border rounded-3 p-3 p-lg-4 mb-3 bg-white"
+                *ngFor="let moduleGroup of modules.controls; let i = index"
+                [formGroupName]="i"
+              >
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <h5 class="mb-0">Section {{ i + 1 }}</h5>
+                  <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeModule(i)" [disabled]="modules.length === 1">
+                    - Remove
+                  </button>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-12 col-lg-8">
+                    <label class="form-label">Module Title</label>
+                    <input type="text" class="form-control" formControlName="title" placeholder="e.g. Introduction and Setup" />
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <label class="form-label">Order</label>
+                    <input type="number" class="form-control" formControlName="moduleOrder" min="1" />
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" rows="3" formControlName="description" placeholder="What this module covers"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+              <button type="button" class="btn btn-secondary btn-lg" (click)="onPrevious()">Back</button>
+              <button type="submit" class="btn btn-primary btn-lg" [disabled]="!moduleForm.valid || isSaving">
+                {{ isSaving ? 'Saving Modules...' : 'Save and Next' }}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-      <div class="mb-3">
-        <label for="moduleDescription" class="form-label">Module Description</label>
-        <textarea type="description" class="form-control" id="moduleDescription" placeholder="Enter Module Description" formControlName="description" required></textarea>
-      </div>
-      <div class="mb-3">
-        <label for="moduleOrder" class="form-label">Module Order</label>
-        <input type="number" class="form-control" id="moduleOrder" formControlName="moduleOrder">
-      </div>
-  
-      <div class="d-flex justify-content-between align-items-center">
-        <button type="button" class="btn btn-secondary btn-lg" (click)="onPrevious()">Back</button>
-        <button type="submit" class="btn btn-lg btn-primary" [disabled]="!moduleForm.valid">Save and Next</button>
-      </div>
-    </form>
+    </div>
   </div>
+</div>

@@ -31,24 +31,21 @@
   <section class="auth-card-wrap">
     <div class="auth-card">
       <h2>Sign In</h2>
-      <p class="card-subtitle">Use your username and password to continue.</p>
+      <p class="card-subtitle">Use username, email, or mobile number with your password.</p>
 
       <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
         <mat-form-field appearance="outline">
-          <mat-label>Username</mat-label>
+          <mat-label>Username / Email / Mobile</mat-label>
           <mat-icon matPrefix>person</mat-icon>
           <input
             matInput
             type="text"
-            formControlName="username"
-            placeholder="Enter your username"
+            formControlName="identifier"
+            placeholder="Enter username, email, or 10-digit mobile"
             autocomplete="username"
           />
-          <mat-error *ngIf="loginForm.get('username')?.hasError('required')">
-            Username is required.
-          </mat-error>
-          <mat-error *ngIf="loginForm.get('username')?.hasError('minlength')">
-            Username must be at least 3 characters.
+          <mat-error *ngIf="loginForm.get('identifier')?.hasError('required')">
+            Username, email, or mobile number is required.
           </mat-error>
         </mat-form-field>
 

@@ -1,0 +1,64 @@
+<div class="course-container">
+  <div class="header-row">
+    <h2>My Courses</h2>
+    <div class="search-bar">
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Search by Course ID or Name"
+        [(ngModel)]="searchTerm"
+        (keyup.enter)="onSearch()"
+      />
+      <button class="btn btn-primary ml-2" (click)="onSearch()">Search</button>
+      <a class="btn btn-primary" routerLink="/instructor-layout/create-courses">Create New Course</a>
+    </div>
+  </div>
+
+  <div class="status-tabs mb-3">
+    <button class="status-tab" [class.active]="selectedStatus === 'ALL'" (click)="setStatusFilter('ALL')">
+      All ({{ getCount('ALL') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'PENDING'" (click)="setStatusFilter('PENDING')">
+      Pending ({{ getCount('PENDING') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'APPROVED'" (click)="setStatusFilter('APPROVED')">
+      Approved ({{ getCount('APPROVED') }})
+    </button>
+    <button class="status-tab" [class.active]="selectedStatus === 'REJECTED'" (click)="setStatusFilter('REJECTED')">
+      Rejected ({{ getCount('REJECTED') }})
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="alert alert-light">Loading courses...</div>
+  <div *ngIf="!loading && errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+  <div *ngIf="!loading && !errorMessage && filteredCourses.length === 0" class="alert alert-info">
+    No courses found for selected status.
+  </div>
+
+  <div class="cards-grid" *ngIf="!loading && !errorMessage && filteredCourses.length > 0">
+    <div class="course-card" *ngFor="let course of filteredCourses" (click)="openCourse(course)">
+        <img
+          class="course-thumb"
+          [src]="course.thumbnailUrl || 'assets/edu.jpg'"
+          [alt]="course.name"
+        />
+        <div class="card-body">
+          <div class="title-row">
+            <h5>{{ course.name }}</h5>
+            <span class="status-badge" [ngClass]="statusClass(course.status)">{{ course.status || 'DRAFT' }}</span>
+          </div>
+          <p class="course-desc">{{ course.shortDescription || course.description }}</p>
+          <div class="meta-row">
+            <span>{{ course.level || 'BEGINNER' }}</span>
+            <span>{{ course.durationHours || 0 }}h</span>
+            <span>{{ course.isFree ? 'FREE' : ('Rs ' + (course.price || 0)) }}</span>
+          </div>
+          <div class="actions mt-3">
+            <button class="btn btn-outline-primary btn-sm" (click)="manageLessons(course, $event)">Manage Lessons</button>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>
+
